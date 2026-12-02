@@ -1,0 +1,9 @@
+{
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "torch": "2.10.0+cpu",
+  "numpy": "2.3.5",
+  "mujoco_available": false,
+  "physical_runs": 0,
+  "checkpoint_included": false,
+  "notes": "Synthetic fixture only, no MuJoCo benchmark."
+}

@@ -1,0 +1,391 @@
+{
+  "config": {
+    "threads": 1,
+    "cmd": "eval",
+    "model": "artifacts/model.pt",
+    "episodes": 10,
+    "seed": 10000,
+    "out": "artifacts/eval.json",
+    "horizon": 5,
+    "candidates": 32,
+    "iterations": 2,
+    "risk_weight": 2.0,
+    "uncertainty_weight": 4.0,
+    "recovery": false,
+    "max_steps": 60,
+    "no_obstacle": false
+  },
+  "summary": {
+    "random": {
+      "episodes": 10,
+      "success_rate": 0.0,
+      "success_ci95_wilson": [
+        0.0,
+        0.2775401687666166
+      ],
+      "steps": 60.0,
+      "collisions": 0.9,
+      "final_distance": 0.44200386106967926,
+      "mean_decision_ms": 0.005282581663360967,
+      "recovery_steps": 0.0
+    },
+    "scripted": {
+      "episodes": 10,
+      "success_rate": 1.0,
+      "success_ci95_wilson": [
+        0.7224598312333834,
+        1.0
+      ],
+      "steps": 14.5,
+      "collisions": 1.8,
+      "final_distance": 0.05810216218233109,
+      "mean_decision_ms": 0.019898003890328503,
+      "recovery_steps": 0.0
+    },
+    "mpc": {
+      "episodes": 10,
+      "success_rate": 0.2,
+      "success_ci95_wilson": [
+        0.056680947980693314,
+        0.5098431532792765
+      ],
+      "steps": 51.0,
+      "collisions": 1.8,
+      "final_distance": 0.24363627508282662,
+      "mean_decision_ms": 4.556376005836379,
+      "recovery_steps": 0.0
+    }
+  },
+  "episodes": [
+    {
+      "seed": 10000,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.4847771227359772,
+      "mean_decision_ms": 0.005562183323111943,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10001,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.38989266753196716,
+      "mean_decision_ms": 0.006635516664725098,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10002,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.33348360657691956,
+      "mean_decision_ms": 0.005614850005031258,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10003,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 5,
+      "final_distance": 0.26264336705207825,
+      "mean_decision_ms": 0.00488841666500169,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10004,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.4203910231590271,
+      "mean_decision_ms": 0.004997333320488906,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10005,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.5774025917053223,
+      "mean_decision_ms": 0.004794250001320203,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10006,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.5038478970527649,
+      "mean_decision_ms": 0.005239083336997889,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10007,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.4235186278820038,
+      "mean_decision_ms": 0.004930116661701807,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10008,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 3,
+      "final_distance": 0.6038081645965576,
+      "mean_decision_ms": 0.004964049998079645,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10009,
+      "method": "random",
+      "success": false,
+      "steps": 60,
+      "collisions": 1,
+      "final_distance": 0.4202735424041748,
+      "mean_decision_ms": 0.005200016657151234,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10000,
+      "method": "scripted",
+      "success": true,
+      "steps": 13,
+      "collisions": 0,
+      "final_distance": 0.06992223858833313,
+      "mean_decision_ms": 0.023832153846552292,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10001,
+      "method": "scripted",
+      "success": true,
+      "steps": 10,
+      "collisions": 1,
+      "final_distance": 0.06037840619683266,
+      "mean_decision_ms": 0.017200100012360053,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10002,
+      "method": "scripted",
+      "success": true,
+      "steps": 23,
+      "collisions": 3,
+      "final_distance": 0.07034217566251755,
+      "mean_decision_ms": 0.023676652181561425,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10003,
+      "method": "scripted",
+      "success": true,
+      "steps": 13,
+      "collisions": 3,
+      "final_distance": 0.05128536373376846,
+      "mean_decision_ms": 0.017793153845629534,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10004,
+      "method": "scripted",
+      "success": true,
+      "steps": 11,
+      "collisions": 0,
+      "final_distance": 0.04880066588521004,
+      "mean_decision_ms": 0.020968090893802582,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10005,
+      "method": "scripted",
+      "success": true,
+      "steps": 16,
+      "collisions": 2,
+      "final_distance": 0.06790927052497864,
+      "mean_decision_ms": 0.01798225000726461,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10006,
+      "method": "scripted",
+      "success": true,
+      "steps": 22,
+      "collisions": 9,
+      "final_distance": 0.0573853962123394,
+      "mean_decision_ms": 0.022481772713366478,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10007,
+      "method": "scripted",
+      "success": true,
+      "steps": 12,
+      "collisions": 0,
+      "final_distance": 0.039822839200496674,
+      "mean_decision_ms": 0.018141000026616894,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10008,
+      "method": "scripted",
+      "success": true,
+      "steps": 12,
+      "collisions": 0,
+      "final_distance": 0.0642721876502037,
+      "mean_decision_ms": 0.016895250003775193,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10009,
+      "method": "scripted",
+      "success": true,
+      "steps": 13,
+      "collisions": 0,
+      "final_distance": 0.0509030781686306,
+      "mean_decision_ms": 0.020009615372355957,
+      "mean_prediction_error": null,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10000,
+      "method": "mpc",
+      "success": true,
+      "steps": 22,
+      "collisions": 0,
+      "final_distance": 0.041130948811769485,
+      "mean_decision_ms": 4.30424099999982,
+      "mean_prediction_error": 0.010101217099211433,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10001,
+      "method": "mpc",
+      "success": false,
+      "steps": 60,
+      "collisions": 1,
+      "final_distance": 0.08112671226263046,
+      "mean_decision_ms": 4.325580216662199,
+      "mean_prediction_error": 0.0059151314703437185,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10002,
+      "method": "mpc",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.4449198544025421,
+      "mean_decision_ms": 4.765165566675478,
+      "mean_prediction_error": 0.007775402166104565,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10003,
+      "method": "mpc",
+      "success": false,
+      "steps": 60,
+      "collisions": 5,
+      "final_distance": 0.285480260848999,
+      "mean_decision_ms": 4.614115516659467,
+      "mean_prediction_error": 0.010887257331827034,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10004,
+      "method": "mpc",
+      "success": true,
+      "steps": 8,
+      "collisions": 0,
+      "final_distance": 0.021054711192846298,
+      "mean_decision_ms": 4.586443125020878,
+      "mean_prediction_error": 0.006119882644270547,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10005,
+      "method": "mpc",
+      "success": false,
+      "steps": 60,
+      "collisions": 4,
+      "final_distance": 0.351799875497818,
+      "mean_decision_ms": 4.7592382500018475,
+      "mean_prediction_error": 0.010795114763701956,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10006,
+      "method": "mpc",
+      "success": false,
+      "steps": 60,
+      "collisions": 8,
+      "final_distance": 0.16464662551879883,
+      "mean_decision_ms": 4.759538783340152,
+      "mean_prediction_error": 0.007861483659750472,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10007,
+      "method": "mpc",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.2554818093776703,
+      "mean_decision_ms": 4.685183700007656,
+      "mean_prediction_error": 0.0060022138757631184,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10008,
+      "method": "mpc",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.5047441124916077,
+      "mean_decision_ms": 4.425411966671315,
+      "mean_prediction_error": 0.010589166026329621,
+      "recovery_steps": 0
+    },
+    {
+      "seed": 10009,
+      "method": "mpc",
+      "success": false,
+      "steps": 60,
+      "collisions": 0,
+      "final_distance": 0.285977840423584,
+      "mean_decision_ms": 4.338841933324981,
+      "mean_prediction_error": 0.008671027872090538,
+      "recovery_steps": 0
+    }
+  ]
+}

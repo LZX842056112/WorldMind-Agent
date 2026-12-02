@@ -1,0 +1,174 @@
+{
+  "version": "1.1.0",
+  "source_version": "1.0.1",
+  "python": "3.13.5",
+  "torch": "2.10.0+cpu",
+  "mujoco_available": false,
+  "physical_runs": 0,
+  "tests": {
+    "total": 37,
+    "passed": 22,
+    "skipped": 15,
+    "failed": 0
+  },
+  "historical_reports_from_user": {
+    "memory_evaluation": {
+      "version": "1.0.1",
+      "test_seeds": [
+        12600,
+        12601,
+        12602,
+        12603,
+        12604,
+        12605,
+        12606,
+        12607
+      ],
+      "reference_seeds": [
+        12400,
+        12401,
+        12402,
+        12403,
+        12404,
+        12405,
+        12406,
+        12407
+      ],
+      "summary": [
+        {
+          "domain": "random",
+          "cases": 8,
+          "mpc": {
+            "successes": 8,
+            "attempts": 19,
+            "failed_attempts": 3,
+            "steps": 412,
+            "unsafe_steps": 0
+          },
+          "auto": {
+            "successes": 8,
+            "attempts": 19,
+            "failed_attempts": 3,
+            "steps": 412,
+            "unsafe_steps": 0
+          },
+          "memory_hits": 0,
+          "success_gains": 0,
+          "success_losses": 0
+        },
+        {
+          "domain": "ood",
+          "cases": 8,
+          "mpc": {
+            "successes": 8,
+            "attempts": 17,
+            "failed_attempts": 1,
+            "steps": 298,
+            "unsafe_steps": 0
+          },
+          "auto": {
+            "successes": 8,
+            "attempts": 17,
+            "failed_attempts": 1,
+            "steps": 298,
+            "unsafe_steps": 0
+          },
+          "memory_hits": 0,
+          "success_gains": 0,
+          "success_losses": 0
+        }
+      ]
+    },
+    "compare": {
+      "version": "1.0.1",
+      "test_seeds": [
+        12500,
+        12501,
+        12502,
+        12503,
+        12504,
+        12505,
+        12506,
+        12507
+      ],
+      "reference_seeds": [
+        12400,
+        12401,
+        12402,
+        12403,
+        12404,
+        12405,
+        12406,
+        12407
+      ],
+      "summary": [
+        {
+          "domain": "random",
+          "cases": 8,
+          "mpc": {
+            "successes": 8,
+            "attempts": 18,
+            "failed_attempts": 2,
+            "steps": 349,
+            "unsafe_steps": 0
+          },
+          "auto": {
+            "successes": 8,
+            "attempts": 18,
+            "failed_attempts": 2,
+            "steps": 349,
+            "unsafe_steps": 0
+          },
+          "memory_hits": 0,
+          "success_gains": 0,
+          "success_losses": 0
+        },
+        {
+          "domain": "ood",
+          "cases": 8,
+          "mpc": {
+            "successes": 8,
+            "attempts": 16,
+            "failed_attempts": 0,
+            "steps": 235,
+            "unsafe_steps": 0
+          },
+          "auto": {
+            "successes": 8,
+            "attempts": 16,
+            "failed_attempts": 0,
+            "steps": 235,
+            "unsafe_steps": 0
+          },
+          "memory_hits": 0,
+          "success_gains": 0,
+          "success_losses": 0
+        }
+      ]
+    }
+  },
+  "checkpoint_replay": {
+    "sha256": "77cbe802fa906ba356ec268ee219d81281b26ebb6e182039e764623370a187a6",
+    "observation": "rgbd-v1",
+    "members": 3,
+    "test_episodes": [
+      43,
+      14,
+      58,
+      2,
+      36,
+      33,
+      1,
+      13,
+      8
+    ],
+    "four_step_windows": 300,
+    "cube_position_euclidean_rmse_m_by_step": [
+      0.019906001165509224,
+      0.03715810552239418,
+      0.050930142402648926,
+      0.061115287244319916
+    ],
+    "note": "Existing checkpoint and recorded held-out trajectories only; no new training or physics. Overlapping windows are not independent."
+  }
+}

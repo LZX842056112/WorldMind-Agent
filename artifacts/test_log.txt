@@ -1,0 +1,14 @@
+test_action (test_core.Core.test_action) ... ok
+test_model_and_cem (test_core.Core.test_model_and_cem) ... ok
+test_phase (test_core.Core.test_phase) ... ok
+test_training_roundtrip_synthetic (test_core.Core.test_training_roundtrip_synthetic) ... ok
+test_windows (test_core.Core.test_windows) ... ok
+test_xml_wellformed (test_core.Core.test_xml_wellformed) ... ok
+test_randomized_parameters (test_core.Physics.test_randomized_parameters) ... skipped 'MuJoCo unavailable; physics not verified'
+test_reset_and_step (test_core.Physics.test_reset_and_step) ... skipped 'MuJoCo unavailable; physics not verified'
+test_scripted_both (test_core.Physics.test_scripted_both) ... skipped 'MuJoCo unavailable; physics not verified'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.807s
+
+OK (skipped=3)
