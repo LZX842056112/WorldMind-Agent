@@ -1,0 +1,47 @@
+{
+  "plan": [
+    [
+      "push",
+      "green"
+    ],
+    [
+      "push",
+      "orange"
+    ]
+  ],
+  "predictions": [
+    {
+      "skill": [
+        "push",
+        "green"
+      ],
+      "cost": 39.85901224530254,
+      "success_estimate": 0.5,
+      "support": 0,
+      "source": "heuristic",
+      "predicted_position_m": [
+        0.16,
+        0.17,
+        0.025
+      ]
+    },
+    {
+      "skill": [
+        "push",
+        "orange"
+      ],
+      "cost": 43.210943916505585,
+      "success_estimate": 0.5,
+      "support": 0,
+      "source": "heuristic",
+      "predicted_position_m": [
+        0.16,
+        -0.17,
+        0.025
+      ]
+    }
+  ],
+  "cost": 83.06995616180812,
+  "expanded": 4,
+  "reason": "plan_found"
+}

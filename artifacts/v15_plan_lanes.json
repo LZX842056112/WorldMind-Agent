@@ -1,0 +1,66 @@
+{
+  "plan": [
+    [
+      "push",
+      "orange"
+    ],
+    [
+      "push",
+      "green"
+    ],
+    [
+      "grasp",
+      "green"
+    ]
+  ],
+  "predictions": [
+    {
+      "skill": [
+        "push",
+        "orange"
+      ],
+      "cost": 43.193289937503735,
+      "success_estimate": 0.5,
+      "support": 0,
+      "source": "heuristic",
+      "predicted_position_m": [
+        0.16,
+        -0.17,
+        0.025
+      ]
+    },
+    {
+      "skill": [
+        "push",
+        "green"
+      ],
+      "cost": 43.210943916505585,
+      "success_estimate": 0.5,
+      "support": 0,
+      "source": "heuristic",
+      "predicted_position_m": [
+        0.16,
+        0.17,
+        0.025
+      ]
+    },
+    {
+      "skill": [
+        "grasp",
+        "green"
+      ],
+      "cost": 46.00975244490915,
+      "success_estimate": 0.5,
+      "support": 0,
+      "source": "heuristic",
+      "predicted_position_m": [
+        0.16,
+        0.17,
+        0.17
+      ]
+    }
+  ],
+  "cost": 132.41398629891847,
+  "expanded": 6,
+  "reason": "plan_found"
+}

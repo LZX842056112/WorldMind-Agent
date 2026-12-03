@@ -1,0 +1,23 @@
+{
+  "checkpoint_sha256": "d661e0c9f0987455344316970b0b3ebd5501dc516570772799449f492078e893",
+  "state_shape": [
+    29
+  ],
+  "action_shape": [
+    4
+  ],
+  "next_state_shape": [
+    1,
+    29
+  ],
+  "finite": true,
+  "source": "existing single-object V1.3 historical holdout; not multi-object physics",
+  "tests": {
+    "total": 64,
+    "passed": 46,
+    "skipped": 18,
+    "failed": 0
+  },
+  "physics_verified": false,
+  "mujoco_install": "No matching distribution available in current execution environment"
+}

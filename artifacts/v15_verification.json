@@ -1,0 +1,167 @@
+{
+  "version": "1.5.0",
+  "base": "V1.4.0",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "mujoco_available": false,
+  "tests": {
+    "total": 73,
+    "passed": 55,
+    "skipped": 18,
+    "failed": 0,
+    "new_passed": 9
+  },
+  "model_sha256": "d661e0c9f0987455344316970b0b3ebd5501dc516570772799449f492078e893",
+  "matches_v13_acceptance": true,
+  "v13_report_all_gates_passed": true,
+  "v14_local_acceptance_provided": false,
+  "new_physics_evaluated": false,
+  "skill_statistics_fitted_to_real_data": false,
+  "offline_geometry_examples": {
+    "lanes": {
+      "plan": [
+        [
+          "push",
+          "orange"
+        ],
+        [
+          "push",
+          "green"
+        ],
+        [
+          "grasp",
+          "green"
+        ]
+      ],
+      "predictions": [
+        {
+          "skill": [
+            "push",
+            "orange"
+          ],
+          "cost": 43.193289937503735,
+          "success_estimate": 0.5,
+          "support": 0,
+          "source": "heuristic",
+          "predicted_position_m": [
+            0.16,
+            -0.17,
+            0.025
+          ]
+        },
+        {
+          "skill": [
+            "push",
+            "green"
+          ],
+          "cost": 43.210943916505585,
+          "success_estimate": 0.5,
+          "support": 0,
+          "source": "heuristic",
+          "predicted_position_m": [
+            0.16,
+            0.17,
+            0.025
+          ]
+        },
+        {
+          "skill": [
+            "grasp",
+            "green"
+          ],
+          "cost": 46.00975244490915,
+          "success_estimate": 0.5,
+          "support": 0,
+          "source": "heuristic",
+          "predicted_position_m": [
+            0.16,
+            0.17,
+            0.17
+          ]
+        }
+      ],
+      "cost": 132.41398629891847,
+      "expanded": 6,
+      "reason": "plan_found"
+    },
+    "two_goals": {
+      "plan": [
+        [
+          "push",
+          "green"
+        ],
+        [
+          "push",
+          "orange"
+        ]
+      ],
+      "predictions": [
+        {
+          "skill": [
+            "push",
+            "green"
+          ],
+          "cost": 39.85901224530254,
+          "success_estimate": 0.5,
+          "support": 0,
+          "source": "heuristic",
+          "predicted_position_m": [
+            0.16,
+            0.17,
+            0.025
+          ]
+        },
+        {
+          "skill": [
+            "push",
+            "orange"
+          ],
+          "cost": 43.210943916505585,
+          "success_estimate": 0.5,
+          "support": 0,
+          "source": "heuristic",
+          "predicted_position_m": [
+            0.16,
+            -0.17,
+            0.025
+          ]
+        }
+      ],
+      "cost": 83.06995616180812,
+      "expanded": 4,
+      "reason": "plan_found"
+    },
+    "blocked": {
+      "plan": null,
+      "expanded": 3,
+      "reason": "no_feasible_goal_plan"
+    },
+    "green": {
+      "plan": [
+        [
+          "push",
+          "green"
+        ]
+      ],
+      "predictions": [
+        {
+          "skill": [
+            "push",
+            "green"
+          ],
+          "cost": 39.85901224530254,
+          "success_estimate": 0.5,
+          "support": 0,
+          "source": "heuristic",
+          "predicted_position_m": [
+            0.16,
+            0.17,
+            0.025
+          ]
+        }
+      ],
+      "cost": 39.85901224530254,
+      "expanded": 1,
+      "reason": "plan_found"
+    }
+  }
+}

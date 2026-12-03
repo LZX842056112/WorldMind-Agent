@@ -1,0 +1,50 @@
+{
+  "historical_windows": 300,
+  "rssm": {
+    "rmse_m": [
+      0.027068113908171654,
+      0.031618960201740265,
+      0.04222145304083824,
+      0.050537675619125366
+    ],
+    "risk_brier": 0.005775916390120983,
+    "windows": 300
+  },
+  "gru_with_history": {
+    "windows": 300,
+    "episodes": 9,
+    "rmse_m": [
+      0.016252491623163223,
+      0.028516720980405807,
+      0.03714700788259506,
+      0.04278319329023361
+    ],
+    "p90_final_m": 0.05996812880039215,
+    "unsafe_brier": 0.00019230118778068572
+  },
+  "persistence_rmse_m": [
+    0.023896517232060432,
+    0.04742119088768959,
+    0.06860178709030151,
+    0.08704951405525208
+  ],
+  "rssm_mean_sample_spread_m": [
+    0.050022970885038376,
+    0.0583006776869297,
+    0.058326397091150284,
+    0.056468237191438675
+  ],
+  "note": "Historical windows, not independent generalization. GRU with burn-in and reset-every-step references; RSSM sampling spread is uncalibrated.",
+  "gru_reset_every_step": {
+    "windows": 300,
+    "episodes": 9,
+    "rmse_m": [
+      0.01703260838985443,
+      0.030362097546458244,
+      0.039593130350112915,
+      0.04472341015934944
+    ],
+    "p90_final_m": 0.06984936445951462,
+    "unsafe_brier": 0.00021679073688574135
+  }
+}

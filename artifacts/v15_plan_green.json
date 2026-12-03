@@ -1,0 +1,28 @@
+{
+  "plan": [
+    [
+      "push",
+      "green"
+    ]
+  ],
+  "predictions": [
+    {
+      "skill": [
+        "push",
+        "green"
+      ],
+      "cost": 39.85901224530254,
+      "success_estimate": 0.5,
+      "support": 0,
+      "source": "heuristic",
+      "predicted_position_m": [
+        0.16,
+        0.17,
+        0.025
+      ]
+    }
+  ],
+  "cost": 39.85901224530254,
+  "expanded": 1,
+  "reason": "plan_found"
+}
