@@ -1,0 +1,65 @@
+{
+  "source": "illustrative geometry, not measured simulation data",
+  "hand_m": [
+    -0.25,
+    0.16,
+    0.23
+  ],
+  "nodes": [
+    {
+      "id": "orange",
+      "position_m": [
+        -0.12,
+        -0.17,
+        0.025
+      ],
+      "radius_m": 0.03536,
+      "top_m": 0.05,
+      "kind": "cube"
+    },
+    {
+      "id": "orange_goal",
+      "position_m": [
+        0.16,
+        -0.17,
+        0.025
+      ],
+      "radius_m": 0.04,
+      "top_m": 0.025,
+      "kind": "goal"
+    },
+    {
+      "id": "green",
+      "position_m": [
+        -0.12,
+        0.17,
+        0.025
+      ],
+      "radius_m": 0.03536,
+      "top_m": 0.05,
+      "kind": "cube"
+    },
+    {
+      "id": "green_goal",
+      "position_m": [
+        0.16,
+        0.17,
+        0.025
+      ],
+      "radius_m": 0.04,
+      "top_m": 0.025,
+      "kind": "goal"
+    },
+    {
+      "id": "obstacle",
+      "position_m": [
+        0,
+        -0.17,
+        0.07
+      ],
+      "radius_m": 0.0495,
+      "top_m": 0.14,
+      "kind": "obstacle"
+    }
+  ]
+}

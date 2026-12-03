@@ -1,7 +1,7 @@
 """MuJoCo contact dynamics. No rendering required for physics."""
 from pathlib import Path
 import numpy as np
-from .spec import NOMINAL_PARAMETERS, STATE, decode_action
+from .spec import NOMINAL_PARAMETERS, STATE, at_goal, decode_action
 
 class ArmEnv:
     def __init__(self, task='push', domain='random', max_steps=100, substeps=50):
@@ -117,7 +117,7 @@ class ArmEnv:
         failure=not finite or bool(abs(s[10])>.41 or abs(s[11])>.34 or s[12]<-.03)
         if not finite: raise FloatingPointError('Nonfinite MuJoCo state')
         if self.task=='push':
-            hit=bool(np.linalg.norm(s[10:12]-self.goal[:2])<.04 and s[12]<.06)
+            hit=at_goal(s[10:13],self.goal)
         else:
             hit=bool(s[12]>.14 and np.linalg.norm(s[10:12]-self.goal[:2])<.08 and both)
         self.hold=self.hold+1 if hit and not failure else 0
