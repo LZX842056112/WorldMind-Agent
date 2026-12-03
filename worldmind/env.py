@@ -103,14 +103,19 @@ class ArmEnv:
             if self.table in pair and pair & self.hand_geoms: unsafe=True
         return len(hits)==2,unsafe
 
-    def step(self, action):
-        if self.done: raise RuntimeError('Reset before stepping finished episode')
+    def _advance(self, action):
+        """Advance the same physics state for a skill or its placement phase."""
         u=decode_action(action)
         self.data.ctrl[:] = [*u[:3],u[3],u[3]]
         unsafe=False
         for _ in range(self.substeps):
             self.mj.mj_step(self.model,self.data)
             unsafe |= self.contacts()[1]
+        return unsafe
+
+    def step(self, action):
+        if self.done: raise RuntimeError('Reset before stepping finished episode')
+        unsafe=self._advance(action)
         self.steps+=1
         s=self.observe(); both,_=self.contacts()
         finite=bool(np.isfinite(s).all())

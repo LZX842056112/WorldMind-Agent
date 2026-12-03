@@ -16,6 +16,82 @@ from .run import save_json
 DEFAULT_MODEL='artifacts/v13_candidate.pt'
 
 
+def execute_skill(env, camera, task, target, *, policy, model, seed, max_steps,
+                  clear_after_push=False, viewer=None, check_active=None):
+    """Run one push or grasp on the caller's existing MuJoCo scene."""
+    result={'task':task,'target':target,'success':False,'steps':0,'trace':[],'stop_reason':None}
+    try: pos=camera.observe_all()
+    except CubeNotVisible as e:
+        result['stop_reason']=str(e)
+        return result
+    guarded = policy.startswith('guarded-')
+    guarded_push = guarded and task == 'push'
+    env.select(target, task, pos[target], clear_after_push=clear_after_push)
+    camera.reset_history()
+    # Nominal estimates for all methods: no ground-truth physical parameter leakage.
+    state=camera.project(pos,NOMINAL_PARAMETERS); context=None
+    nodes=nodes_from(pos,env); result['initial_graph']=graph(nodes)
+    agent=TaskAgent(task); planner=CEM(model,3,24,2,seed,proposal_radius=RGBD_PROPOSAL_RADIUS) if 'mpc' in policy else None
+    if guarded_push:
+        hits=corridor_blockers(nodes,target,pos[target],env.goal)
+        if hits:
+            result.update(stop_reason='blocked_push_corridor',blockers=hits)
+            return result
+    retreating = False
+    settle_steps = 0
+    for _ in range(max_steps):
+        if check_active is not None:
+            check_active()
+        if viewer is not None and not viewer.is_running(): raise KeyboardInterrupt('Viewer closed')
+        start=time.perf_counter()
+        if retreating:
+            phase = 'retreat'
+            action = encode_action([*state[:2], CLEAR_Z, 0.])
+        else:
+            phase=agent.update(state)
+            if guarded_push and phase=='push':
+                hits=corridor_blockers(nodes,target,state[10:13],env.goal)
+                if hits:
+                    result.update(stop_reason='blocked_push_corridor',blockers=hits); break
+                if settle_steps < 3 and at_goal(state[10:13], env.goal):
+                    phase = 'settle'
+            if phase == 'settle':
+                # Hold still while physics checks that the cube stays at the goal.
+                action = encode_action([*state[:3], np.mean(state[3:5])])
+                settle_steps += 1
+            else:
+                settle_steps = 0
+                action=planner.plan(state,phase,context) if planner is not None else scripted(state,phase)
+        mode='disabled'; hits=[]
+        if guarded: action,mode,hits=guard(state,action,nodes,target)
+        if action is None:
+            result.update(stop_reason=mode,blockers=hits); break
+        if planner is not None: predicted,_,_,next_context=predict_step(model,state[None],action[None],context)
+        elapsed=(time.perf_counter()-start)*1000
+        if viewer is not None:
+            with viewer.lock(): truth,done,info=env.step(action)
+            viewer.sync()
+        else: truth,done,info=env.step(action)
+        # Actual contact/drift checks are independent of the learned model.
+        row={'phase':phase,'action':action.tolist(),'guard':mode,'blockers':hits,'info':info,'decision_ms':elapsed,'state':state.tolist()}
+        result['trace'].append(row); result['steps']+=1
+        if info['unsafe'] or info['extra_contacts'] or info['non_target_drift_m']>.025:
+            result['stop_reason']='physical_constraint'; break
+        retreating = retreating or info.get('retreat_required', False)
+        try: pos=camera.observe_all()
+        except CubeNotVisible as e:
+            result['stop_reason']=str(e); break
+        next_state=camera.project(pos,NOMINAL_PARAMETERS); nodes=nodes_from(pos,env)
+        row['next_state']=next_state.tolist(); row['graph']=graph(nodes)
+        if planner is not None:
+            row['prediction_error_m']=float(np.linalg.norm(predicted[0,10:13]-next_state[10:13])); context=next_context
+        state=next_state
+        if done:
+            result['success']=bool(info['success']); result['stop_reason']='success' if info['success'] else ('failure' if info['failure'] else 'timeout'); break
+    if result['stop_reason'] is None: result['stop_reason']='timeout'
+    return result
+
+
 def mission(instruction,seed=0,domain='random',layout='lanes',policy='guarded-mpc',model=None,max_steps=100,view=False,*,goal_controller=None):
     if policy not in ('scripted','guarded-scripted','mpc','guarded-mpc'): raise ValueError('Unknown policy')
     if 'mpc' in policy and (model is None or model.observation!=RGBD_SOURCE): raise ValueError('MPC requires an RGB-D checkpoint')
@@ -40,73 +116,12 @@ def mission(instruction,seed=0,domain='random',layout='lanes',policy='guarded-mp
                 task,target=choice
             else:
                 task,target=skills[index]
-            result={'task':task,'target':target,'success':False,'steps':0,'trace':[],'stop_reason':None}
+            result = execute_skill(
+                env, camera, task, target, policy=policy, model=model,
+                seed=seed + index, max_steps=max_steps, viewer=viewer,
+                clear_after_push=guarded and task == 'push' and index + 1 < requested,
+            )
             results.append(result)
-            try: pos=camera.observe_all()
-            except CubeNotVisible as e:
-                result['stop_reason']=str(e); break
-            guarded_push = guarded and task == 'push'
-            clear_after_push = guarded_push and index + 1 < requested
-            env.select(target, task, pos[target], clear_after_push=clear_after_push)
-            camera.reset_history()
-            # Nominal estimates for all methods: no ground-truth physical parameter leakage.
-            state=camera.project(pos,NOMINAL_PARAMETERS); context=None
-            nodes=nodes_from(pos,env); result['initial_graph']=graph(nodes)
-            agent=TaskAgent(task); planner=CEM(model,3,24,2,seed+index,proposal_radius=RGBD_PROPOSAL_RADIUS) if 'mpc' in policy else None
-            if guarded_push:
-                hits=corridor_blockers(nodes,target,pos[target],env.goal)
-                if hits:
-                    result.update(stop_reason='blocked_push_corridor',blockers=hits); break
-            retreating = False
-            settle_steps = 0
-            for _ in range(max_steps):
-                if viewer is not None and not viewer.is_running(): raise KeyboardInterrupt('Viewer closed')
-                start=time.perf_counter()
-                if retreating:
-                    phase = 'retreat'
-                    action = encode_action([*state[:2], CLEAR_Z, 0.])
-                else:
-                    phase=agent.update(state)
-                    if guarded_push and phase=='push':
-                        hits=corridor_blockers(nodes,target,state[10:13],env.goal)
-                        if hits:
-                            result.update(stop_reason='blocked_push_corridor',blockers=hits); break
-                        if settle_steps < 3 and at_goal(state[10:13], env.goal):
-                            phase = 'settle'
-                    if phase == 'settle':
-                        # Hold still while physics checks that the cube stays at the goal.
-                        action = encode_action([*state[:3], np.mean(state[3:5])])
-                        settle_steps += 1
-                    else:
-                        settle_steps = 0
-                        action=planner.plan(state,phase,context) if planner is not None else scripted(state,phase)
-                mode='disabled'; hits=[]
-                if guarded: action,mode,hits=guard(state,action,nodes,target)
-                if action is None:
-                    result.update(stop_reason=mode,blockers=hits); break
-                if planner is not None: predicted,_,_,next_context=predict_step(model,state[None],action[None],context)
-                elapsed=(time.perf_counter()-start)*1000
-                if viewer is not None:
-                    with viewer.lock(): truth,done,info=env.step(action)
-                    viewer.sync()
-                else: truth,done,info=env.step(action)
-                # Actual contact/drift checks are independent of the learned model.
-                row={'phase':phase,'action':action.tolist(),'guard':mode,'blockers':hits,'info':info,'decision_ms':elapsed,'state':state.tolist()}
-                result['trace'].append(row); result['steps']+=1
-                if info['unsafe'] or info['extra_contacts'] or info['non_target_drift_m']>.025:
-                    result['stop_reason']='physical_constraint'; break
-                retreating = retreating or info.get('retreat_required', False)
-                try: pos=camera.observe_all()
-                except CubeNotVisible as e:
-                    result['stop_reason']=str(e); break
-                next_state=camera.project(pos,NOMINAL_PARAMETERS); nodes=nodes_from(pos,env)
-                row['next_state']=next_state.tolist(); row['graph']=graph(nodes)
-                if planner is not None:
-                    row['prediction_error_m']=float(np.linalg.norm(predicted[0,10:13]-next_state[10:13])); context=next_context
-                state=next_state
-                if done:
-                    result['success']=bool(info['success']); result['stop_reason']='success' if info['success'] else ('failure' if info['failure'] else 'timeout'); break
-            if result['stop_reason'] is None: result['stop_reason']='timeout'
             if not result['success']: break
         if goal_controller is None:
             success=len(results)==len(skills) and all(x['success'] for x in results)

@@ -22,24 +22,25 @@ def scene_xml():
 
 
 class MultiEnv(ArmEnv):
-    def __init__(self,domain='random',layout='lanes',max_steps=100,substeps=50):
+    def __init__(self,domain='random',layout='lanes',max_steps=100,substeps=50,*,xml=None,extra_objects=()):
         if domain not in ('nominal','random','ood') or layout not in ('lanes','blocked') or min(max_steps,substeps)<1:
             raise ValueError('Invalid domain/layout/steps')
         import mujoco as mj
         self.mj=mj; self.domain=domain; self.layout=layout; self.max_steps=max_steps; self.substeps=substeps
-        self.model=mj.MjModel.from_xml_string(scene_xml()); self.data=mj.MjData(self.model)
+        self.model=mj.MjModel.from_xml_string(scene_xml() if xml is None else xml); self.data=mj.MjData(self.model)
         m=self.model
-        self.ids={name:(m.body(name).id,m.geom(name+'_geom').id,int(m.jnt_qposadr[m.joint(name+'_free').id]),int(m.jnt_dofadr[m.joint(name+'_free').id])) for name in OBJECTS}
+        self.ids={name:(m.body(name).id,m.geom(name+'_geom').id,int(m.jnt_qposadr[m.joint(name+'_free').id]),int(m.jnt_dofadr[m.joint(name+'_free').id])) for name in (*OBJECTS, *extra_objects)}
         self.table=m.geom('table').id; self.obstacle=m.geom('obstacle').id
         self.pads={m.geom(n).id for n in ('left_pad','right_pad')}; self.hand_geoms=self.pads|{m.geom('palm').id}
         self.base={n:(float(m.body_mass[b]),m.body_inertia[b].copy()) for n,(b,g,q,v) in self.ids.items()}
         self.params={}; self.goals={}; self.target=None; self.task='push'; self.done=True
         self.extra_contacts=set()
+        self.placement_support=None
 
     def reset(self,seed=0):
         rng=np.random.default_rng(seed); m,d,mj=self.model,self.data,self.mj
         mj.mj_resetData(m,d); self.target=None; self.done=True
-        for name in OBJECTS:
+        for name in self.ids:
             b,g,q,v=self.ids[name]; old_mass,inertia=self.base[name]
             mass,friction=(NOMINAL_PARAMETERS if self.domain=='nominal' else (rng.uniform(.045,.12),rng.uniform(.65,1.3)) if self.domain=='random' else (rng.uniform(.14,.20),rng.uniform(.35,.55)))
             self.params[name]=(float(mass),float(friction)); m.body_mass[b]=mass; m.body_inertia[b]=inertia*mass/old_mass
@@ -59,8 +60,10 @@ class MultiEnv(ArmEnv):
         q=self.ids[name][2]; return self.data.qpos[q:q+3].copy()
 
     def select(self,name,task,observed_position=None,*,clear_after_push=False):
-        if name not in OBJECTS or task not in ('push','grasp'): raise ValueError('Unknown skill')
+        if name not in self.ids or task not in ('push','grasp') or (task=='push' and name not in self.goals):
+            raise ValueError('Unknown skill')
         self.target=name; self.task=task
+        self.placement_support=None
         self.clear_after_push = clear_after_push and task == 'push'
         self.cube,self.cg,self.q,self.v=self.ids[name]; self.mass,self.friction=self.params[name]
         xy=self.position(name) if observed_position is None else np.asarray(observed_position)
@@ -68,7 +71,7 @@ class MultiEnv(ArmEnv):
         self.model.site_pos[self.model.site('goal').id]=self.goal
         self.mj.mj_forward(self.model,self.data)
         self.steps=self.hold=0; self.done=False; self.extra_contacts=set()
-        self.other_start={n:self.position(n) for n in OBJECTS if n!=name}
+        self.other_start={n:self.position(n) for n in self.ids if n!=name}
 
     def observe(self):
         d=self.data
@@ -89,7 +92,8 @@ class MultiEnv(ArmEnv):
             if self.table in pair and pair&self.hand_geoms: unsafe=True
             if self.obstacle in pair and (pair&self.hand_geoms or self.cg in pair or pair&others.keys()): self.extra_contacts.add('obstacle')
             for g,n in others.items():
-                if g in pair and (pair&self.hand_geoms or self.cg in pair): self.extra_contacts.add(n)
+                if g in pair and (pair&self.hand_geoms or (self.cg in pair and n!=self.placement_support)):
+                    self.extra_contacts.add(n)
         return len(hits)==2,unsafe
 
     def step(self,action):

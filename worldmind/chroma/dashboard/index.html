@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾色 ChromaPick · 实时看板</title>
+<style>
+/* 全部视觉资源内联：系统字体栈 + 内联 SVG/Canvas，无 CDN、无外链字体图标。 */
+:root{
+  --bg:#151A21; --panel:#1E2530; --border:#2C3646;
+  --text:#E8EDF5; --text-dim:#9AA7B8;
+  --accent:#4C8DFF; --ok:#3FB950; --warn:#D29922; --error:#F85149;
+  --apple:#E5484D; --banana:#F2C230; --orange:#F08A3C;
+  --idle:#38BDF8; --init:#7C8CA1;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font:14px/1.5 "Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto auto;
+  gap:8px; padding:10px; height:100vh;
+}
+.panel{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius)}
+/* ---------------- ① 状态栏 ---------------- */
+#bar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:8px 12px}
+#bar h1{font-size:15px; margin:0; font-weight:600; letter-spacing:.5px}
+.tag{font-size:12px; color:var(--text-dim); border:1px solid var(--border);
+  border-radius:999px; padding:2px 9px; white-space:nowrap}
+.tag.lock{display:inline-flex; align-items:center; gap:4px}
+.badge{display:inline-flex; align-items:center; gap:7px; font-weight:600;
+  border-radius:999px; padding:3px 11px; border:1px solid transparent;
+  background:rgba(255,255,255,.04); font-size:13px}
+.badge .dot{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.badge .sq{width:9px;height:9px;border:2px solid currentColor;display:inline-block}
+.badge .tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
+  border-bottom:9px solid currentColor;display:inline-block}
+/* 五态：颜色 + 中文文字 + 几何图标 三种可区分标识 */
+.s1{color:var(--init)} .s2{color:var(--idle)} .s3{color:var(--ok)}
+.s4{color:var(--warn)} .s5{color:#38D9C4} .s5e{color:var(--error)}
+.s6{color:#E3A008} .s7{color:#8A94A6} .s7e{color:var(--error)}
+#prog{font-variant-numeric:tabular-nums}
+#conn{font-size:12px}
+#conn.off{color:var(--error)}
+/* ---------------- 主体两列 ---------------- */
+#main{display:grid; grid-template-columns:6fr 4fr; gap:8px; min-height:0; overflow:hidden}
+#animWrap{position:relative; display:flex; flex-direction:column; min-height:0; overflow:hidden}
+#animHead{display:flex; justify-content:space-between; align-items:center;
+  padding:6px 10px; font-size:12px; color:var(--text-dim); border-bottom:1px solid var(--border)}
+#stageBox{position:relative; flex:1; min-height:0; overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#1B2430,#12171E 70%)}
+/* CHG-005：真实 MuJoCo 3D 帧是唯一画面（2D canvas 已删除，无 2D 回退）；
+   object-fit: cover 把 480×360 帧铺满动画区。 */
+#live3d{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  display:block; visibility:hidden; pointer-events:none; background:transparent}
+/* CHG-005：无帧时的 3D 占位层（绝不回退到 2D 示意）。 */
+#stage3dEmpty{position:absolute; inset:0; z-index:1; display:flex;
+  align-items:center; justify-content:center; gap:8px;
+  color:var(--text-dim); font-size:13px; pointer-events:none}
+#stage3dEmpty.hide{display:none}
+#stage3dEmpty .dotpulse{width:8px; height:8px; border-radius:50%;
+  background:var(--idle); animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25} 50%{opacity:1}}
+/* CHG-005：手柄引线层 —— 从真实投影点 (sx,sy) 到手柄显示点 (hx,hy) 的细线，
+   让用户看清被避让推开的手柄属于哪颗水果。 */
+#pickLinks{position:absolute; inset:0; width:100%; height:100%; z-index:2;
+  pointer-events:none; overflow:visible}
+#pickLinks line{stroke:rgba(255,255,255,.35); stroke-width:1.4; stroke-linecap:round}
+/* 深色描边垫底：3D 画面台面是浅灰，纯半透明白线对比度不足。 */
+#pickLinks line.halo{stroke:rgba(0,0,0,.45); stroke-width:3}
+#pickLinks circle{fill:rgba(255,255,255,.45)}
+#pickLinks circle.halo{fill:rgba(0,0,0,.45)}
+/* CHG-005：3D 画面上的水果拖动手柄层（仅布局模式）；按相机深度排序，近处在上；
+   手柄显示位置经避让排斥，与真实投影点之间用引线连接。 */
+#pickLayer{position:absolute; inset:0; z-index:3; pointer-events:none}
+.pick-handle{position:absolute; width:24px; height:24px; padding:0;
+  min-width:0; min-height:0; border-radius:50%;
+  transform:translate(-50%,-50%); border:2px solid rgba(255,255,255,.9);
+  color:#0B0F14; font-size:9.5px; font-weight:700; line-height:1;
+  display:flex; align-items:center; justify-content:center; cursor:grab;
+  pointer-events:auto; touch-action:none; user-select:none;
+  -webkit-user-select:none; box-shadow:0 1px 6px rgba(0,0,0,.55)}
+.pick-handle:hover{filter:brightness(1.12)}
+.pick-handle:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.pick-handle.active{cursor:grabbing; border-color:#FFFFFF;
+  box-shadow:0 0 0 4px rgba(76,141,255,.45),0 2px 8px rgba(0,0,0,.6)}
+/* CHG-005：布局工具栏浮动在 3D 画面顶部的小条（不恢复俯视 2D 面板）。 */
+#layoutBar{position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  z-index:4; display:none; align-items:center; gap:6px; flex-wrap:wrap;
+  max-width:calc(100% - 16px); padding:6px 8px; border-radius:9px;
+  background:rgba(18,23,30,.92); border:1px solid var(--border);
+  box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#layoutBar.on{display:flex}
+#layoutBar .lbTitle{font-size:12px; color:var(--text); font-weight:600;
+  white-space:nowrap}
+#layoutBar button{min-height:26px; min-width:0; padding:3px 9px; font-size:12px}
+#layoutHint{font-size:11.5px; color:var(--text-dim); white-space:nowrap}
+#animFoot{padding:5px 10px; font-size:12px; color:var(--text-dim); display:flex;
+  justify-content:space-between; gap:8px; border-top:1px solid var(--border)}
+#right{display:grid; grid-template-rows:auto minmax(120px,1fr); gap:8px; min-height:0}
+.secHead{padding:6px 10px; font-size:12px; color:var(--text-dim);
+  border-bottom:1px solid var(--border); display:flex; justify-content:space-between}
+/* ② 统计区 */
+#cards{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; padding:8px}
+.card{border:1px solid var(--border); border-radius:7px; padding:5px 3px; text-align:center;
+  background:rgba(255,255,255,.02); min-width:0}
+.card .shape{height:20px; display:flex; align-items:center; justify-content:center}
+.card .name{font-size:11px; color:var(--text-dim); white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis}
+.card .num{font-size:18px; font-weight:700; font-variant-numeric:tabular-nums}
+#sum{display:flex; gap:14px; padding:0 10px 10px; font-size:13px; flex-wrap:wrap}
+#sum b{font-variant-numeric:tabular-nums; font-size:17px}
+#empty2{color:var(--text-dim); font-size:12px; padding:0 10px 10px}
+/* ④ 曲线区 */
+#curveWrap{display:flex; flex-direction:column; min-height:0; overflow:hidden}
+#curveBox{flex:1 1 auto; min-height:0; padding:6px 8px 0; position:relative; overflow:hidden}
+#curve{width:100%; height:100%; display:block}
+#curveNote{font-size:12px; color:var(--text-dim); padding:2px 10px 8px;
+  display:flex; justify-content:space-between; gap:8px}
+/* ⑤ 事件条 */
+#events{height:132px; overflow-y:auto; padding:6px 10px; font-size:12.5px;
+  font-family:"Consolas","Courier New",monospace}
+#events .row{display:flex; gap:8px; padding:1px 0; border-bottom:1px dashed rgba(255,255,255,.05)}
+#events .t{color:var(--text-dim); min-width:52px}
+#events .warnline{color:var(--warn)} #events .errline{color:var(--error)}
+#events .okline{color:var(--ok)}
+#events .empty{color:var(--text-dim); font-family:inherit}
+/* ⑥ 控制区 */
+#controls{display:flex; align-items:center; gap:10px; padding:9px 12px; flex-wrap:wrap}
+button{min-height:32px; min-width:64px; padding:6px 14px; border-radius:8px; cursor:pointer;
+  background:#26303D; color:var(--text); border:1px solid var(--border); font-size:13px;
+  font-family:inherit; transition:background .15s,border-color .15s}
+button:hover:not(:disabled){background:#2F3B4C}
+button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+button:disabled{opacity:.45; cursor:not-allowed}
+button.primary{background:#1D4ED8; border-color:#2E63F0}
+button.primary:hover:not(:disabled){background:#2563EB}
+button.danger{border-color:rgba(248,81,73,.55); color:#FFB4AE}
+#spd{display:flex; align-items:center; gap:6px; margin-left:auto;
+  border:1px solid var(--border); border-radius:8px; padding:3px 8px}
+#spd legend{font-size:11px; color:var(--text-dim); padding:0 4px}
+#spd label{display:inline-flex; align-items:center; gap:4px; font-size:12.5px; cursor:pointer}
+#spd input{accent-color:var(--accent)}
+#spdHint{font-size:11px; color:var(--text-dim)}
+#ctlMsg{font-size:12.5px; min-height:18px}
+#ctlMsg.ok{color:var(--ok)} #ctlMsg.err{color:var(--error)}
+/* 窄屏（CHG-REQ-016 · 1024×768）：右列压缩、字号降一档、控件紧凑单行 */
+@media (max-width:1180px), (max-height:820px){
+  body{font-size:13px; gap:6px; padding:8px}
+  #main{grid-template-columns:1fr 1fr; gap:6px}
+  #right{grid-template-rows:auto minmax(96px,1fr)}
+  #bar{gap:8px; padding:6px 9px} #bar h1{font-size:14px}
+  .card .num{font-size:19px} .card .shape{height:20px}
+  #events{height:104px; font-size:12px}
+  button{min-height:28px; padding:4px 10px; font-size:12px}
+  #controls{gap:6px; padding:7px 9px}
+  #curveBox{min-height:96px}
+}
+@media (max-width:1000px){
+  /* <1024：渐进增强，右列折到动画区下方，页面纵向滚动，四区仍可达 */
+  body{height:auto; min-height:100vh; grid-template-rows:auto auto auto auto}
+  #main{grid-template-columns:1fr; overflow:visible}
+  #animWrap{min-height:320px}
+  #stageBox{min-height:300px; max-height:46vh}
+  #right{grid-template-rows:auto 180px}
+  #events{height:130px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ① 状态栏：标题 | 五态徽标 | 本机回环标识 | 连接态 | 进度 | 口径提示 -->
+<header id="bar" class="panel">
+  <h1>拾色 ChromaPick · 实时看板</h1>
+  <span id="badge" class="badge s1" role="status" aria-live="polite">
+    <span class="sq" aria-hidden="true"></span><span id="badgeText">初始化中</span>
+  </span>
+  <span class="tag lock" title="看板仅绑定 127.0.0.1，不对外网开放">
+    <svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true">
+      <rect x="1" y="5" width="9" height="6" rx="1.4" fill="#9AA7B8"/>
+      <path d="M3 5V3.4a2.5 2.5 0 0 1 5 0V5" stroke="#9AA7B8" stroke-width="1.3" fill="none"/>
+    </svg>仅本机回环 127.0.0.1 · 无外网</span>
+  <span class="tag" id="prog" aria-label="进度">进度 0/0</span>
+  <span class="tag" id="conn">连接已建立</span>
+  <span class="tag" title="CHG-REQ-004 耗时双口径">耗时口径：无重试单次 ≤10 s / 含重试单次 ≤12.5 s（分别统计）</span>
+</header>
+
+<!-- ③ 动画区（左） + ② 统计区 / ④ 曲线区（右） -->
+<div id="main">
+  <section id="animWrap" class="panel" aria-label="实时分拣动画区">
+    <div id="animHead">
+      <span>③ 实时分拣动画</span>
+      <span id="phaseLabel" aria-live="off">待机场景</span>
+    </div>
+    <div id="stageBox">
+      <img id="live3d" alt="机械臂分拣实时 3D 画面">
+      <div id="stage3dEmpty" role="status" aria-live="polite">
+        <span class="dotpulse" aria-hidden="true"></span>正在加载 3D 画面…
+      </div>
+      <svg id="pickLinks" aria-hidden="true"></svg>
+      <div id="pickLayer" aria-label="水果拖动手柄层"></div>
+      <div id="layoutBar" role="toolbar" aria-label="布局编辑工具栏">
+        <strong class="lbTitle">布局编辑</strong>
+        <button id="btnRearrange" type="button">随机重排</button>
+        <button id="btnRegenerate" type="button">重新生成</button>
+        <button id="btnLayoutDone" type="button" class="primary">完成</button>
+        <span id="layoutHint">拖动水果手柄改位置</span>
+      </div>
+    </div>
+    <div id="animFoot">
+      <span id="animInfo">尚未开始</span>
+      <span id="fpsLabel">0 FPS</span>
+    </div>
+  </section>
+
+  <div id="right">
+    <!-- ② 分类统计区 -->
+    <section class="panel" aria-label="分类统计区">
+      <div class="secHead"><span>② 分类统计</span><span id="attemptInfo">attempts 0</span></div>
+      <div id="cards" aria-label="各类别入箱计数"></div>
+      <div id="sum">
+        <span>成功 <b id="sOk">0</b> / <span id="sAll">0</span></span>
+        <span>成功率 <b id="sRate">—</b></span>
+        <span>降级 <b id="sDeg">0</b></span>
+        <span>重试 <b id="sRetry">0</b></span>
+      </div>
+      <div id="empty2">暂无分拣记录，启动后显示十类计数</div>
+    </section>
+
+    <!-- ④ 成功率曲线区 -->
+    <section id="curveWrap" class="panel" aria-label="成功率曲线区">
+      <div class="secHead"><span>④ 成功率曲线</span><span id="curveVal">—</span></div>
+      <div id="curveBox">
+        <svg id="curve" viewBox="0 0 320 140" preserveAspectRatio="none"
+             role="img" aria-label="逐次累计成功率折线，最新值在右侧"></svg>
+      </div>
+      <div id="curveNote"><span>完成首次尝试后绘制曲线</span><span>成功率 = 成功数 / 尝试数</span></div>
+    </section>
+  </div>
+</div>
+
+<!-- ⑤ 事件条 -->
+<section class="panel" aria-label="逐次记录与告警事件条">
+  <div class="secHead"><span>⑤ 事件条（逐次记录 / 降级 / 致命码）</span>
+    <span id="evCount">0 条</span></div>
+  <div id="events" aria-live="polite" aria-atomic="false">
+    <div class="row empty">尚无逐次记录</div>
+  </div>
+</section>
+
+<!-- ⑥ 交互控制区：6 类白名单控件，无任何路径/命令/种子输入 -->
+<section id="controls" class="panel" aria-label="交互控制区">
+  <button id="btnStart" class="primary" type="button" aria-disabled="true">启动</button>
+  <button id="btnPause" type="button" aria-disabled="true">暂停</button>
+  <button id="btnResume" type="button" aria-disabled="true">继续</button>
+  <button id="btnStop" class="danger" type="button" aria-disabled="true"
+          title="停止：在当前水果边界收尾并结束会话（退出程序）">停止</button>
+  <button id="btnReset" type="button" aria-disabled="true">复位</button>
+  <button id="btnLayout" type="button" aria-disabled="true"
+          title="打开 3D 布局编辑：在 3D 画面上拖动水果手柄、随机重排或重新生成">布局编辑</button>
+  <fieldset id="spd" aria-describedby="spdHint">
+    <legend>运行画面播放速度</legend>
+    <label><input type="radio" name="speed" value="0.5x" id="spd05">0.5×</label>
+    <label><input type="radio" name="speed" value="1x" id="spd1" checked>1×</label>
+    <label><input type="radio" name="speed" value="2x" id="spd2">2×</label>
+    <span id="spdHint">2× 最快追到实况。状态和事件实时更新。</span>
+  </fieldset>
+  <button id="btnReconnect" type="button" style="display:none">重连</button>
+  <span id="ctlMsg" role="status" aria-live="polite"></span>
+</section>
+
+<script>
+"use strict";
+/* ============ 本地文案常量（与 docs/02-ux.md §8 对齐，集中管理） ============ */
+const TXT = {
+  initial:"正在加载本地资源与场景…（≤2 s）",
+  idle:"场景就绪，点击【启动】开始分拣",
+  running:"执行中",
+  degrade:"降级可恢复",
+  done:"本轮完成",
+  doneErr:"本轮完成（错误）",
+  stopping:"停止中",
+  terminated:"会话终止",
+  emptyStats:"暂无分拣记录，启动后显示十类计数",
+  emptyCurve:"完成首次尝试后绘制曲线",
+  emptyEvents:"尚无逐次记录",
+  submitting:"提交中…",
+  offline:"连接已断开，正在重连…",
+  unreachable:"看板仅对本机开放；请确认已通过 run.bat 启动并用 localhost 访问，非本机地址无法访问",
+  recovered:"已恢复到上次进度",
+  ctlRejected:"指令未被接受（错误码 "
+};
+const TOKEN = "__DASHBOARD_TOKEN__";   /* 服务端运行时注入，不落盘 */
+const GEOMETRY = __DASHBOARD_GEOMETRY__;
+const PHASE_CN = {APPROACH:"接近",DESCEND:"下降",GRASP:"夹持",LIFT:"抬升",
+                  CARRY:"运移",RELEASE:"释放",RETRACT:"回退"};
+/* 状态机：①②③④⑤ = 一轮的生命周期；⑥停止中 / ⑦会话终止 是 STOP 的两个阶段。
+   ⑤「本轮完成」与 ⑦「会话终止」必须文案不同：前者可再次【启动】，后者进程结束。 */
+const STATE_CN = {1:"初始化中",2:"待机",3:"执行中",4:"降级/失败可恢复",
+                  5:"本轮完成",6:"停止中",7:"会话终止"};
+
+/* CHG-004：十类水果的展示元数据。判类在后端由 (color, shape) 规则完成。 */
+const CLASS_META = {
+  apple:{name:"苹果", color:"#E5484D", shape:"sphere", short:"苹"},
+  banana:{name:"香蕉", color:"#EFC32B", shape:"capsule", short:"蕉"},
+  orange:{name:"橙子", color:"#F08A3C", shape:"sphere", short:"橙"},
+  mandarin:{name:"橘子", color:"#F5A01F", shape:"sphere", short:"橘"},
+  pomelo:{name:"柚子", color:"#DAE673", shape:"sphere", short:"柚"},
+  plum:{name:"李子", color:"#7A3899", shape:"sphere", short:"李"},
+  pear:{name:"梨", color:"#B8D94C", shape:"sphere", short:"梨"},
+  grape:{name:"葡萄", color:"#6B3D9E", shape:"sphere", short:"葡"},
+  peach:{name:"桃子", color:"#F2ADAD", shape:"sphere", short:"桃"},
+  kiwi:{name:"猕猴桃", color:"#8A9960", shape:"sphere", short:"猕"}
+};
+const CLASSES = Object.keys(CLASS_META);
+
+/* ============ 视图状态（只读消费服务端快照，不重算成功率） ============ */
+const S = {
+  runId:null, state:1, stateLabel:"初始化中", stats:{}, progress:{completed:0,total:null},
+  view:{speed:"1x",view_reset:0}, attempts:[], motion:{}, paused:false, errFatal:null,
+  connected:false, restoredHint:false,
+  terminated:false
+};
+
+/* ============ 工具 ============ */
+const $ = (id)=>document.getElementById(id);
+const pct = (v)=> (typeof v === "number") ? (v*100).toFixed(0)+"%" : "—";
+function fmtNum(v, d=2){ return (typeof v === "number") ? v.toFixed(d) : "—"; }
+
+/* ============ ① 状态栏 ============ */
+function badgeClass(){
+  if (S.state === 5) return S.errFatal ? "badge s5e" : "badge s5";
+  if (S.state === 7) return S.errFatal ? "badge s7e" : "badge s7";
+  return "badge s" + S.state;
+}
+function iconFor(state){
+  if (state === 1) return '<span class="sq" aria-hidden="true"></span>';
+  if (state === 2) return '<span class="dot" aria-hidden="true"></span>';
+  if (state === 3) return '<span class="dot" aria-hidden="true"></span>';
+  if (state === 4) return '<span class="tri" aria-hidden="true"></span>';
+  if (state === 6) return '<span class="tri" aria-hidden="true"></span>';
+  if (state === 7) return '<span class="dot" aria-hidden="true"></span>';
+  return S.errFatal ? '<span class="dot" aria-hidden="true"></span>'
+                    : '<span class="sq" aria-hidden="true"></span>';
+}
+function renderBadge(){
+  const b = $("badge");
+  b.className = badgeClass();
+  let text = STATE_CN[S.state] || "初始化中";
+  if (S.state === 5) text = S.errFatal ? TXT.doneErr : TXT.done;
+  if (S.state === 7) text = S.errFatal ? "会话终止（错误）" : TXT.terminated;
+  b.innerHTML = iconFor(S.state) + '<span id="badgeText">' + text + '</span>';
+  const total = (S.progress.total == null) ? "?" : S.progress.total;
+  const n = S.progress.completed || 0;
+  const p = $("prog");
+  p.textContent = "进度 " + n + "/" + total;
+  p.setAttribute("aria-label", "第 " + n + " 次，共 " + total + " 次");
+  const c = $("conn");
+  if (S.terminated){
+    c.textContent = "连接已关闭（会话终止）";
+    c.className = "tag off";
+  } else {
+    c.textContent = S.connected ? "连接已建立" : TXT.offline;
+    c.className = S.connected ? "tag" : "tag off";
+  }
+}
+
+/* ============ ② 统计区 ============ */
+function buildStatCards(){
+  $("cards").innerHTML = CLASSES.map(cls=>{
+    const m = CLASS_META[cls];
+    const glyph = m.shape === "capsule"
+      ? '<rect x="2" y="7" width="18" height="8" rx="4" fill="'+m.color+'"/>'
+      : '<circle cx="11" cy="11" r="9" fill="'+m.color+'"/>';
+    return '<div class="card"><div class="shape" aria-hidden="true">'+
+      '<svg width="22" height="22" viewBox="0 0 22 22">'+glyph+'</svg></div>'+
+      '<div class="name" title="'+m.name+'">'+m.name+'</div>'+
+      '<div class="num">0</div></div>';
+  }).join("");
+  return $("cards").querySelectorAll(".num");
+}
+const cardCounts = buildStatCards();
+
+function renderStats(){
+  const st = S.stats || {};
+  const cc = st.class_counts || {};
+  cardCounts.forEach((el, i)=>{
+    const count = String(cc[CLASSES[i]] || 0);
+    if (el.textContent !== count) el.textContent = count;
+  });
+  $("sOk").textContent = st.successes || 0;
+  $("sAll").textContent = st.attempts || 0;
+  $("sRate").textContent = (typeof st.success_rate === "number") ? pct(st.success_rate) : "—";
+  $("sDeg").textContent = st.degraded_count || 0;
+  $("sRetry").textContent = st.retry_count || 0;
+  $("attemptInfo").textContent = "attempts " + (st.attempts || 0);
+  const has = (st.attempts || 0) > 0;
+  $("empty2").style.display = has ? "none" : "block";
+}
+
+/* ============ ④ 曲线区（原生 SVG，无外链图表库） ============ */
+function mergeAttempts(records){
+  const known = new Set(S.attempts.map(a=>a.attempt_no));
+  const before = S.attempts.length;
+  for (const a of records){
+    if (known.has(a.attempt_no)) continue;
+    known.add(a.attempt_no);
+    S.attempts.push(a);
+  }
+  if (S.attempts.length === before) return false;
+  S.attempts.sort((x,y)=> x.attempt_no - y.attempt_no);
+  return true;
+}
+
+function renderCurve(){
+  const svg = $("curve");
+  const W = 320, H = 140, pad = 8;
+  const pts = [];
+  let ok = 0;
+  S.attempts.forEach((a, i) => {
+    if (a.ok) ok += 1;
+    const n = i + 1;
+    pts.push([n, ok / n]);
+  });
+  let g = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="none"/>';
+  g += '<line x1="0" y1="'+(H-pad)+'" x2="'+W+'" y2="'+(H-pad)+'" stroke="#2C3646"/>';
+  g += '<line x1="'+(pad)+'" y1="0" x2="'+(pad)+'" y2="'+(H-pad)+'" stroke="#2C3646"/>';
+  [0, 0.5, 0.9, 1].forEach(v=>{
+    const y = pad + (1 - v) * (H - 2*pad);
+    g += '<line x1="'+pad+'" y1="'+y+'" x2="'+W+'" y2="'+y+'" stroke="#243040" stroke-dasharray="3 4"/>';
+    g += '<text x="'+(pad+2)+'" y="'+(y-3)+'" fill="#6B7789" font-size="8">'+(v*100)+'%</text>';
+  });
+  if (pts.length){
+    const n = pts.length;
+    const xOf = (i)=> n === 1 ? W - pad : pad + (i) * (W - 2*pad) / (n - 1);
+    const yOf = (r)=> pad + (1 - r) * (H - 2*pad);
+    const line = pts.map((p,i)=> (i?"L":"M") + xOf(i).toFixed(1) + " " + yOf(p[1]).toFixed(1)).join(" ");
+    g += '<path d="'+line+'" fill="none" stroke="#3FB950" stroke-width="2" stroke-linejoin="round"/>';
+    const last = pts[pts.length-1];
+    g += '<circle cx="'+xOf(pts.length-1)+'" cy="'+yOf(last[1])+'" r="3" fill="#3FB950"/>';
+    $("curveVal").textContent = pct(last[1]);
+    $("curveNote").firstElementChild.textContent = "逐次累计成功率 · 共 " + n + " 次尝试";
+  } else {
+    $("curveVal").textContent = "—";
+    $("curveNote").firstElementChild.textContent = TXT.emptyCurve;
+  }
+  /* 0.9 判定线（CHG-NFR-005 成功率 ≥90%） */
+  const y90 = pad + (1 - 0.9) * (H - 2*pad);
+  g += '<line x1="'+pad+'" y1="'+y90+'" x2="'+W+'" y2="'+y90+'" stroke="#D29922" stroke-opacity=".55" stroke-dasharray="6 4"/>';
+  svg.innerHTML = g;
+}
+
+/* ============ ⑤ 事件条 ============ */
+const evRows = [];
+function pushEvent(cls, text){
+  evRows.push({cls:cls, text:text});
+  if (evRows.length > 200) evRows.shift();
+  const box = $("events");
+  box.innerHTML = evRows.map(r=> '<div class="row '+r.cls+'">'+r.text+'</div>').join("");
+  box.scrollTop = box.scrollHeight;
+  $("evCount").textContent = evRows.length + " 条";
+}
+function fmtAttempt(a){
+  const t = (typeof a.elapsed_sim_s === "number") ? a.elapsed_sim_s.toFixed(3)+"s" : "—";
+  const retry = a.retried ? " [重试]" : "";
+  const deg = a.degraded ? " [D2降级]" : "";
+  return '<span class="t">#' + String(a.attempt_no).padStart(2,"0") + '</span>' +
+    '<span>' + a.fruit_id + ' → 判定 ' + a.pred_cls + ' / 落箱 ' + (a.landed_cls||"—") +
+    ' · ' + t + retry + deg + ' · ' + (a.ok ? '成功' : ('失败 ' + (a.code_name||a.code))) + '</span>';
+}
+
+/* ============ ⑥ 控制区（禁用/加载/结果三态） ============ */
+const BTN = {};
+function ctlState(){
+  const st = S.state;
+  const terminal = (st === 6 || st === 7);   /* 停止中 / 会话终止：受控关闭 */
+  return {
+    start: !terminal && (st === 2 || st === 5),
+    pause: !terminal && (st === 3 || st === 4) && !S.paused,
+    resume: !terminal && (st === 3 || st === 4) && S.paused,
+    stop: !terminal && (st === 3 || st === 4),
+    reset: !terminal && (st === 2 || st === 5),
+    layout: !terminal && (st === 2 || st === 5),
+    rearrange: !terminal && (st === 2 || st === 5),
+    regenerate: !terminal && (st === 2 || st === 5),
+    speed: !terminal && st !== 1
+  };
+}
+function renderControls(){
+  const c = ctlState();
+  const map = {btnStart:"start", btnPause:"pause", btnResume:"resume",
+               btnStop:"stop", btnReset:"reset", btnLayout:"layout",
+               btnRearrange:"rearrange", btnRegenerate:"regenerate"};
+  Object.keys(map).forEach(id=>{
+    const el = $(id);
+    const on = c[map[id]];
+    el.disabled = !on;
+    el.setAttribute("aria-disabled", on ? "false" : "true");
+    el.title = on ? (id === "btnStop"
+                        ? "停止：在当前水果边界收尾并结束会话（退出程序）" : "")
+                   : (id === "btnStop"
+                      ? "当前状态不可用；如需结束会话（退出程序）请关闭窗口或 Ctrl+C"
+                      : "当前状态不可用");
+    if (!on) el.textContent = el.dataset.label;
+  });
+  ["spd05","spd1","spd2"].forEach(id=>{ $(id).disabled = !c.speed; });
+  const rb = document.querySelector('input[name=speed][value="'+S.view.speed+'"]');
+  if (rb) rb.checked = true;
+  /* 进入运行态/终止态时自动退出布局编辑，避免运行中误拖。 */
+  if (layoutOpen && !c.layout){
+    layoutOpen = false;
+    $("layoutBar").classList.remove("on");
+    $("btnLayout").textContent = BTN.btnLayout ? BTN.btnLayout.label : "布局编辑";
+    ensureFruitPolling(false);
+    endDrag(null);
+    renderPickLayer();
+  }
+}
+["btnStart","btnPause","btnResume","btnStop","btnReset","btnLayout",
+ "btnRearrange","btnRegenerate"].forEach(id=>{
+  BTN[id] = {label: $(id).textContent};
+  $(id).dataset.label = BTN[id].label;
+});
+
+let submitting = false;
+function setCtlMsg(text, cls){
+  const el = $("ctlMsg");
+  el.textContent = text || "";
+  el.className = text ? cls : "";
+}
+async function send(command, speed, extra){
+  if (submitting) return;                     /* 加载态防抖，防高频/乱序指令 */
+  submitting = true;
+  const pressed = command === "START" ? "btnStart" : command === "PAUSE" ? "btnPause"
+    : command === "RESUME" ? "btnResume" : command === "STOP" ? "btnStop"
+    : command === "RESET" ? "btnReset"
+    : command === "REARRANGE" ? "btnRearrange"
+    : command === "REGENERATE" ? "btnRegenerate" : null;
+  const prev = pressed ? $(pressed).textContent : null;
+  if (pressed){ $(pressed).textContent = TXT.submitting; $(pressed).disabled = true; }
+  try {
+    const body = {command: command, token: TOKEN};
+    if (speed) body.speed = speed;
+    if (extra && typeof extra === "object") Object.assign(body, extra);
+    const res = await fetch("/api/control", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body), cache: "no-store"
+    });
+    const j = await res.json();
+    if (!j || j.ok !== true){
+      const code = (j && j.code) ? j.code : res.status;
+      setCtlMsg(TXT.ctlRejected + code + "），请重试", "err");
+      if (command === "MOVE_FRUIT" || command === "REARRANGE" ||
+          command === "REGENERATE") refreshSnapshot();
+    } else {
+      if (command === "PAUSE") S.paused = true;
+      if (command === "RESUME") S.paused = false;
+      if (command === "RESET"){
+        if (applyViewReset(j.data && j.data.view_reset)) renderCurve();
+        renderStats(); renderBadge(); renderPhaseInfo(); renderPickLayer();
+      }
+      if (command === "SPEED") setViewSpeed((j.data && j.data.speed) || speed);
+      setCtlMsg(j.message || "已受理", "ok");
+    }
+  } catch (e) {
+    setCtlMsg("指令未被接受（网络/服务异常），请重试", "err");
+  } finally {
+    submitting = false;
+    if (pressed){ $(pressed).textContent = prev; }
+    renderControls();
+  }
+}
+$("btnStart").onclick = ()=> send("START");
+$("btnPause").onclick = ()=>{ S.paused = true; send("PAUSE"); };
+$("btnResume").onclick = ()=>{ S.paused = false; send("RESUME"); };
+$("btnStop").onclick = ()=> send("STOP");
+$("btnReset").onclick = ()=> send("RESET");
+$("btnLayout").onclick = ()=> toggleLayout(!layoutOpen);
+$("btnLayoutDone").onclick = ()=> toggleLayout(false);
+$("btnRearrange").onclick = ()=> send("REARRANGE");
+$("btnRegenerate").onclick = ()=> send("REGENERATE");
+document.querySelectorAll('input[name=speed]').forEach(r=>{
+  r.onchange = ()=> send("SPEED", r.value);
+});
+
+/* 复位只清空看板显示（前端视图层），不重算 seed、不改配置与产物 */
+function applyViewReset(counter){
+  if (!(counter > S.view.view_reset)) return false;
+  S.view.view_reset = counter;
+  const hadAttempts = S.attempts.length > 0;
+  S.attempts = []; S.stats = {}; S.paused = false; S.errFatal = null;
+  S.progress = {completed: 0, total: S.progress.total};
+  evRows.length = 0;
+  $("events").innerHTML = '<div class="row empty">' + TXT.emptyEvents + '</div>';
+  $("evCount").textContent = "0 条";
+  dragFid = null; dragPointerId = null; dragMoved = false;
+  return hadAttempts;
+}
+
+/* ============ ③ 3D 画面（CHG-005：唯一画面，2D 示意图已删除） ============ */
+const target = {arm:[0.30,-0.10,0.55], fruits:{}, carried:null, phase:"IDLE"};
+let lastAttemptNo = 0;
+
+const {camera:CAM, frame:FRAME, spawn:SPAWN, fruitHalfZ:FRUIT_HALF_Z} = GEOMETRY;
+function sub3(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function cross3(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2],
+                              a[0]*b[1]-a[1]*b[0]]; }
+function dot3(a,b){ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+function norm3(a){ const n = Math.hypot(a[0],a[1],a[2]) || 1;
+                   return [a[0]/n, a[1]/n, a[2]/n]; }
+const CAM_B = (function(){
+  const f = norm3(sub3(CAM.look, CAM.pos));
+  const r = norm3(cross3(f, [0,0,1]));
+  const u = cross3(r, f);
+  return {f:f, r:r, u:u, tan:Math.tan(CAM.fovy * Math.PI/360),
+          aspect:FRAME.width/FRAME.height};
+})();
+
+function spawnFruitZ(fid){
+  const cls = String(fid).split("-")[0];
+  return SPAWN.tableZ + FRUIT_HALF_Z[cls];
+}
+
+/* 世界坐标 → 图像归一化坐标（u,v ∈ [0,1]，v 向下）；相机后方返回 null。 */
+function worldToImage(p){
+  const d = sub3(p, CAM.pos);
+  const zc = dot3(d, CAM_B.f);
+  if (zc <= 1e-6) return null;
+  const xn = (dot3(d, CAM_B.r) / zc) / (CAM_B.tan * CAM_B.aspect);
+  const yn = (dot3(d, CAM_B.u) / zc) / CAM_B.tan;
+  return {u:(xn + 1)/2, v:(1 - yn)/2, depth:zc};
+}
+/* 与画面的 object-fit: cover 一致，按图像宽高比缩放并居中裁切。 */
+function coverGeom(){
+  const r = $("live3d").getBoundingClientRect();
+  const w = r.width || 1, h = r.height || 1;
+  const s = Math.max(w / FRAME.width, h / FRAME.height);
+  const dw = FRAME.width * s, dh = FRAME.height * s;
+  return {w:w, h:h, dw:dw, dh:dh, ox:(w - dw)/2, oy:(h - dh)/2};
+}
+/* 屏幕点 → 与水果在桌面上的球心平面交点（世界 x,y）。 */
+function screenToWorld(sx, sy, z, g){
+  const u = (sx - g.ox) / g.dw, v = (sy - g.oy) / g.dh;
+  const xn = u * 2 - 1, yn = 1 - v * 2;
+  const kx = xn * CAM_B.tan * CAM_B.aspect, ky = yn * CAM_B.tan;
+  const dir = [CAM_B.f[0] + CAM_B.r[0]*kx + CAM_B.u[0]*ky,
+               CAM_B.f[1] + CAM_B.r[1]*kx + CAM_B.u[1]*ky,
+               CAM_B.f[2] + CAM_B.r[2]*kx + CAM_B.u[2]*ky];
+  if (Math.abs(dir[2]) < 1e-6) return null;
+  const t = (z - CAM.pos[2]) / dir[2];
+  if (!(t > 0)) return null;
+  return [CAM.pos[0] + dir[0]*t, CAM.pos[1] + dir[1]*t];
+}
+
+/* ============ 布局编辑（CHG-005：直接在 3D 画面上拖动） ============ */
+let layoutOpen = false;
+let dragFid = null;
+let dragPointerId = null;
+const dragLast = {x:0, y:0};
+let dragMoved = false;
+const handleEls = new Map();
+let pickRaf = 0;
+let lastPickState = "";
+let fruitPollTimer = 0;
+
+async function refreshSnapshot(move = null){
+  try {
+    const res = await fetch("/api/snapshot", {cache:"no-store"});
+    const j = await res.json();
+    if (move !== null && move !== moveQ.lastJob) return;
+    if (j && j.ok === true && j.data) applySnapshot(j.data);
+  } catch (e) { /* 刷新失败保持当前视图，不打断操作 */ }
+}
+
+function layoutEditable(){
+  return layoutOpen && !S.terminated && (S.state === 2 || S.state === 5);
+}
+
+function toggleLayout(open){
+  if (open && !(S.state === 2 || S.state === 5)){
+    setCtlMsg("仅待机/本轮完成状态可编辑布局", "err");
+    return;
+  }
+  layoutOpen = open;
+  $("layoutBar").classList.toggle("on", open);
+  $("btnLayout").textContent = open ? "关闭编辑"
+    : (BTN.btnLayout ? BTN.btnLayout.label : "布局编辑");
+  if (open){
+    pushEvent("okline", "布局编辑已打开：在 3D 画面上拖动水果手柄改位置");
+    refreshSnapshot();
+    ensureFruitPolling(true);
+  } else {
+    endDrag(null);
+    ensureFruitPolling(false);
+  }
+  renderPickLayer();
+  renderControls();
+  presentFrames();
+}
+
+/* 待机快照若尚未带水果坐标，进入布局模式后短轮询补齐（不改后端契约）。 */
+function ensureFruitPolling(on){
+  if (!on){
+    if (fruitPollTimer){ clearInterval(fruitPollTimer); fruitPollTimer = 0; }
+    return;
+  }
+  if (fruitPollTimer) return;
+  fruitPollTimer = setInterval(()=>{
+    if (!layoutOpen || S.terminated){ ensureFruitPolling(false); return; }
+    if (Object.keys(target.fruits).length === 0) refreshSnapshot();
+  }, 800);
+}
+
+/* 手柄层：每个水果一个圆形手柄，按相机深度排序（近处在上），
+   点击/拖动命中即选中对应 fruit_id，不做"最近点"猜测。 */
+function renderPickLayer(){
+  if (pickRaf) return;
+  pickRaf = requestAnimationFrame(()=>{ pickRaf = 0; drawPickLayer(); });
+}
+
+function drawPickLayer(){
+  const layer = $("pickLayer");
+  if (!layoutEditable()){
+    lastPickState = "";
+    if (handleEls.size){ layer.innerHTML = ""; handleEls.clear(); }
+    clearPickLinks();
+    const hint0 = $("layoutHint");
+    if (hint0) hint0.textContent = "拖动水果手柄改位置";
+    return;
+  }
+  const g = coverGeom();
+  const items = [];
+  const state = JSON.stringify([g, dragFid, target.fruits]);
+  if (state === lastPickState) return;
+  lastPickState = state;
+  Object.keys(target.fruits).forEach(fid=>{
+    const p = target.fruits[fid];
+    if (!Array.isArray(p) || p.length < 3) return;
+    const q = worldToImage(p);
+    if (!q) return;
+    items.push({fid:fid, sx:g.ox + q.u * g.dw, sy:g.oy + q.v * g.dh,
+                depth:q.depth});
+  });
+  /* depth 大 = 离相机远 → 先画；近处后画，DOM 顺序天然在上层。 */
+  items.sort((a,b)=> b.depth - a.depth);
+  /* 手柄避让：真实投影点太密时把显示点推开，并用引线指回真实点。 */
+  spreadHandles(items, g.w, g.h);
+  drawPickLinks(items);
+  const alive = new Set();
+  items.forEach((it, idx)=>{
+    alive.add(it.fid);
+    const cls = String(it.fid).split("-")[0];
+    const meta = CLASS_META[cls] || {color:"#9AA7B8", short:"?"};
+    let el = handleEls.get(it.fid);
+    if (!el){
+      el = document.createElement("button");
+      el.type = "button";
+      el.className = "pick-handle";
+      el.dataset.fid = it.fid;
+      layer.appendChild(el);
+      handleEls.set(it.fid, el);
+    }
+    el.textContent = meta.short;
+    el.style.left = it.hx.toFixed(1) + "px";
+    el.style.top = it.hy.toFixed(1) + "px";
+    el.style.zIndex = String(idx + 1);
+    el.style.background = meta.color;
+    el.title = it.fid + "（拖动改位置）";
+    el.classList.toggle("active", it.fid === dragFid);
+  });
+  Array.from(handleEls.keys()).forEach(fid=>{
+    if (alive.has(fid)) return;
+    const el = handleEls.get(fid);
+    if (el) el.remove();
+    handleEls.delete(fid);
+  });
+  const hint = $("layoutHint");
+  if (hint) hint.textContent = items.length
+    ? ("拖动水果手柄改位置（" + items.length + " 颗）")
+    : "水果坐标尚未就绪，正在读取…";
+}
+
+/* 手柄避让（CHG-005 补丁）：20~30 轮简单排斥。
+   任两手柄距离 < HANDLE_MIN_GAP 时沿连线各推开重叠量一半；每轮向真实投影点回拉
+   8%，最后钳制在 stageBox 内（边距 HANDLE_MARGIN）。sx/sy 保持真实投影点，
+   hx/hy 为手柄显示点。 */
+const HANDLE_MIN_GAP = 32;   /* px：手柄直径 24 + 8 间隙 */
+const HANDLE_MARGIN = 14;    /* px：距 stageBox 边缘的最小距离 */
+
+function spreadHandles(items, w, h){
+  items.forEach(it=>{ it.hx = it.sx; it.hy = it.sy; });
+  const maxX = Math.max(HANDLE_MARGIN, w - HANDLE_MARGIN);
+  const maxY = Math.max(HANDLE_MARGIN, h - HANDLE_MARGIN);
+  for (let iter = 0; iter < 26; iter++){
+    for (let i = 0; i < items.length; i++){
+      for (let j = i + 1; j < items.length; j++){
+        const a = items[i], b = items[j];
+        let dx = b.hx - a.hx, dy = b.hy - a.hy;
+        let d = Math.hypot(dx, dy);
+        if (d >= HANDLE_MIN_GAP) continue;
+        if (d < 0.001){ dx = 0; dy = 1; d = 1; }   /* 完全重合：给确定性方向 */
+        const push = (HANDLE_MIN_GAP - d) / 2;
+        const ux = dx / d, uy = dy / d;
+        a.hx -= ux * push; a.hy -= uy * push;
+        b.hx += ux * push; b.hy += uy * push;
+      }
+    }
+    items.forEach(it=>{
+      it.hx += (it.sx - it.hx) * 0.06;
+      it.hy += (it.sy - it.hy) * 0.06;
+      it.hx = Math.max(HANDLE_MARGIN, Math.min(maxX, it.hx));
+      it.hy = Math.max(HANDLE_MARGIN, Math.min(maxY, it.hy));
+    });
+  }
+  /* 兜底：仍完全重合的两只（多发生在边界钳制处），按深度顺序给后者下移 8 px，
+     保证至少露出一个可点区域。 */
+  for (let i = 0; i < items.length; i++){
+    for (let j = 0; j < i; j++){
+      if (Math.hypot(items[i].hx - items[j].hx, items[i].hy - items[j].hy) < 2){
+        items[i].hy = Math.min(maxY, items[i].hy + 8);
+      }
+    }
+  }
+}
+
+/* 引线：真实投影点 → 手柄显示点；偏移很小时不画，避免视觉噪声。 */
+function clearPickLinks(){
+  const svg = $("pickLinks");
+  if (svg) while (svg.firstChild) svg.removeChild(svg.firstChild);
+}
+
+function drawPickLinks(items){
+  const svg = $("pickLinks");
+  if (!svg) return;
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const NS = "http://www.w3.org/2000/svg";   /* SVG 命名空间，不是网络资源 */
+  const add = (tag, attrs, cls)=>{
+    const el = document.createElementNS(NS, tag);
+    Object.keys(attrs).forEach(k=> el.setAttribute(k, attrs[k]));
+    if (cls) el.setAttribute("class", cls);
+    svg.appendChild(el);
+    return el;
+  };
+  items.forEach(it=>{
+    const d = Math.hypot(it.hx - it.sx, it.hy - it.sy);
+    /* 偏移不超过手柄半径 + 2px 时，手柄本来就压在水果上，画线也看不见，跳过。 */
+    if (d <= 15) return;
+    const ux = (it.sx - it.hx) / d, uy = (it.sy - it.hy) / d;
+    /* 线从手柄边缘（半径 12.5px）起画，避免整条线被手柄盖住。 */
+    const x1 = (it.hx + ux * 12.5).toFixed(1), y1 = (it.hy + uy * 12.5).toFixed(1);
+    const x2 = it.sx.toFixed(1), y2 = it.sy.toFixed(1);
+    /* 先画深色垫底线，再画半透明白线：浅色台面上也能看清。 */
+    add("line", {x1:x1, y1:y1, x2:x2, y2:y2}, "halo");
+    add("line", {x1:x1, y1:y1, x2:x2, y2:y2});
+    /* 水果端加一个小圆点，明确"这条线指向哪颗水果"。 */
+    add("circle", {cx:x2, cy:y2, r:"2.6"}, "halo");
+    add("circle", {cx:x2, cy:y2, r:"1.8"});
+  });
+}
+
+/* 屏幕点 → 合法世界坐标；越界/过近返回 null（调用方保持上一个有效点）。 */
+function clampSpawn(fid, x, y){
+  const px = Math.max(SPAWN.x[0], Math.min(SPAWN.x[1], Math.round(x * 1e4) / 1e4));
+  const py = Math.max(SPAWN.y[0], Math.min(SPAWN.y[1], Math.round(y * 1e4) / 1e4));
+  if (Math.hypot(px, py) < SPAWN.minRadius) return null;
+  let ok = true;
+  Object.keys(target.fruits).forEach(other=>{
+    if (!ok || other === fid) return;
+    const q = target.fruits[other];
+    if (Array.isArray(q) && Math.hypot(px - q[0], py - q[1]) < SPAWN.minSpacing){
+      ok = false;
+    }
+  });
+  return ok ? [px, py] : null;
+}
+
+function onHandleDown(e){
+  if (!layoutEditable()) return;
+  const btn = (e.target && e.target.closest) ? e.target.closest(".pick-handle") : null;
+  if (!btn) return;
+  const fid = btn.dataset.fid;
+  const p = target.fruits[fid];
+  if (!Array.isArray(p)) return;
+  e.preventDefault();
+  moveQ.drag += 1;
+  moveQ.lastJob = null;
+  dragFid = fid;
+  dragPointerId = e.pointerId;
+  dragLast.x = p[0]; dragLast.y = p[1];
+  dragMoved = false;
+  const layer = $("pickLayer");
+  try { layer.setPointerCapture(e.pointerId); } catch(_){ }
+  renderPickLayer();
+}
+
+function onHandleMove(e){
+  if (!dragFid || !layoutEditable()) return;
+  if (dragPointerId != null && e.pointerId !== dragPointerId) return;
+  const p = target.fruits[dragFid];
+  if (!Array.isArray(p)) return;
+  const g = coverGeom();
+  const r = $("live3d").getBoundingClientRect();
+  const z = spawnFruitZ(dragFid);
+  const w = screenToWorld(e.clientX - r.left, e.clientY - r.top, z, g);
+  if (!w) return;
+  const pos = clampSpawn(dragFid, w[0], w[1]);
+  if (!pos) return;               /* 无效位置：保持上一个有效点，避免被后端拒绝 */
+  dragLast.x = pos[0]; dragLast.y = pos[1];
+  target.fruits[dragFid] = [pos[0], pos[1], z];
+  dragMoved = true;
+  renderPickLayer();
+  queueMove(dragFid, pos[0], pos[1]);
+}
+
+function endDrag(e){
+  if (!dragFid) return;
+  const fid = dragFid;
+  const moved = dragMoved;
+  dragFid = null;
+  dragPointerId = null;
+  dragMoved = false;
+  const layer = $("pickLayer");
+  try {
+    if (e && e.pointerId != null && layer.hasPointerCapture(e.pointerId)){
+      layer.releasePointerCapture(e.pointerId);
+    }
+  } catch(_){ }
+  if (moved){
+    queueMove(fid, dragLast.x, dragLast.y, true);   /* 松手补齐尚未提交的最终点 */
+    pumpMove(true);
+    pushEvent("okline", "布局已更新（拖动）：" + fid + " → (" +
+      dragLast.x.toFixed(3) + ", " + dragLast.y.toFixed(3) + ")");
+  }
+  renderPickLayer();
+}
+
+/* MOVE_FRUIT 专用队列：不占用全局 submitting 锁；只保留最新坐标，
+   节流 55 ms（后端控制通道 20 次/秒），上一请求未完成时发完立刻补最新值。 */
+const moveQ = {latest:null, inFlight:false, lastJob:null, drag:0, lastSentAt:0, timer:0};
+const MOVE_MIN_MS = 55;
+
+function queueMove(fid, x, y, final = false){
+  let job = moveQ.lastJob;
+  if (job && job.drag === moveQ.drag && job.fid === fid && job.x === x && job.y === y){
+    job.final = job.final || final;
+    if (final && job.state === "failed" && job.attempts < 2) moveQ.latest = job;
+  } else {
+    job = {fid, x, y, final, drag:moveQ.drag, attempts:0, state:"queued"};
+    moveQ.lastJob = job;
+    moveQ.latest = job;
+  }
+  pumpMove(false);
+}
+function pumpMove(force){
+  if (moveQ.inFlight || !moveQ.latest) return;
+  const now = performance.now();
+  const wait = MOVE_MIN_MS - (now - moveQ.lastSentAt);
+  if (!force && wait > 0){
+    if (!moveQ.timer){
+      moveQ.timer = setTimeout(()=>{ moveQ.timer = 0; pumpMove(false); }, wait);
+    }
+    return;
+  }
+  if (moveQ.timer){ clearTimeout(moveQ.timer); moveQ.timer = 0; }
+  const job = moveQ.latest;
+  moveQ.latest = null;
+  moveQ.inFlight = true;
+  job.state = "sending";
+  job.attempts += 1;
+  moveQ.lastSentAt = now;
+  fetch("/api/control", {
+    method:"POST", headers:{"Content-Type":"application/json"}, cache:"no-store",
+    body: JSON.stringify({command:"MOVE_FRUIT", token:TOKEN,
+                          fruit_id:job.fid, x:job.x, y:job.y})
+  }).then(res=> res.json()).then(j=>{
+    job.state = j && j.ok === true ? "accepted" : "rejected";
+    if (job.drag !== moveQ.drag || job !== moveQ.lastJob || S.terminated) return;
+    if (!j || j.ok !== true){
+      const code = (j && j.code) ? j.code : "?";
+      setCtlMsg("布局指令未被接受（" + code + "），已回退到服务端坐标", "err");
+      refreshSnapshot(job);
+    } else {
+      setCtlMsg("已移动 " + job.fid + " → (" + job.x.toFixed(3) + ", " +
+                job.y.toFixed(3) + ")", "ok");
+    }
+  }).catch(()=>{
+    job.state = "failed";
+    if (job.drag !== moveQ.drag || job !== moveQ.lastJob || S.terminated) return;
+    if (job.final && job.attempts < 2) moveQ.latest = job;
+    else setCtlMsg("布局指令未被接受（网络/服务异常）", "err");
+  }).finally(()=>{
+    moveQ.inFlight = false;
+    if (moveQ.latest) pumpMove(false);
+  });
+}
+
+(function bindPickLayer(){
+  const layer = $("pickLayer");
+  layer.addEventListener("pointerdown", onHandleDown);
+  layer.addEventListener("pointermove", onHandleMove);
+  layer.addEventListener("pointerup", endDrag);
+  layer.addEventListener("pointercancel", endDrag);
+})();
+window.addEventListener("resize", renderPickLayer);
+if (typeof ResizeObserver === "function"){
+  try { new ResizeObserver(()=> renderPickLayer()).observe($("stageBox")); }
+  catch(_){ }
+}
+
+/* 取帧频率固定。播放档位只控制浏览器显示已收到的帧的间隔。 */
+const FRAME_MS = 1000 / FRAME.fps;
+const FRAME_LIMIT = Math.ceil(FRAME.fps);
+const FRAME_SPEEDS = {"0.5x":0.5, "1x":1, "2x":2};
+const pendingFrames = [];
+const frameStamps = [];
+const frameAbort = new AbortController();
+let frameUrl = null;
+let frameBusy = false;
+let frameMisses = 0;
+let lastFrameSequence = 0;
+let lastFrameETag = null;
+let lastFrameShown = -Infinity;
+let frameTimer = 0;
+
+function setFrameVisible(v){
+  const img = $("live3d");
+  if (img) img.style.visibility = v ? "visible" : "hidden";
+  const ph = $("stage3dEmpty");
+  if (ph) ph.classList.toggle("hide", v);
+}
+/* 无帧时显示 3D 占位层（绝不回退 2D）；短暂取帧失败保留上一帧，避免闪烁。 */
+function frameMiss(){
+  frameMisses += 1;
+  if (!frameUrl || frameMisses >= 10) setFrameVisible(false);
+}
+
+function showFrame(blob){
+  const old = frameUrl;
+  frameUrl = URL.createObjectURL(blob);
+  $("live3d").src = frameUrl;
+  if (old) URL.revokeObjectURL(old);
+  setFrameVisible(true);
+  lastFrameShown = performance.now();
+  frameStamps.push(lastFrameShown);
+}
+
+function presentFrames(){
+  clearTimeout(frameTimer);
+  frameTimer = 0;
+  if (!pendingFrames.length || S.terminated) return;
+  if (layoutOpen || (S.state !== 3 && S.state !== 4)){
+    const latest = pendingFrames.pop();
+    pendingFrames.length = 0;
+    showFrame(latest.blob);
+    return;
+  }
+  const interval = FRAME_MS / FRAME_SPEEDS[S.view.speed];
+  const now = performance.now();
+  const wait = interval - (now - lastFrameShown);
+  if (wait > 0){
+    frameTimer = setTimeout(presentFrames, Math.ceil(wait));
+    return;
+  }
+  // 跳过滞留超过一秒的旧帧，但保留最新帧。
+  while (pendingFrames.length > 1 && now - pendingFrames[0].receivedAt > 1000){
+    pendingFrames.shift();
+  }
+  showFrame(pendingFrames.shift().blob);
+  if (pendingFrames.length) frameTimer = setTimeout(presentFrames, interval);
+}
+
+function setViewSpeed(speed){
+  if (!Object.hasOwn(FRAME_SPEEDS, speed) || S.view.speed === speed) return;
+  S.view.speed = speed;
+  presentFrames();
+}
+
+async function refresh3DFrame(){
+  if (frameBusy || S.terminated) return;
+  frameBusy = true;
+  try {
+    const headers = lastFrameETag ? {"If-None-Match":lastFrameETag} : {};
+    const res = await fetch("/api/frame", {cache:"no-store", headers, signal:frameAbort.signal});
+    if (S.terminated) return;
+    if (res.status === 304 && lastFrameETag){
+      if (frameMisses >= 10 && frameUrl) setFrameVisible(true);
+      frameMisses = 0;
+      return;
+    }
+    const etag = res.headers.get("ETag");
+    const sequence = Number(res.headers.get("X-Frame-Sequence"));
+    const type = res.headers.get("Content-Type") || "";
+    if (res.status !== 200 || !type.includes("image/jpeg") ||
+        !Number.isSafeInteger(sequence) || sequence < 1){
+      frameMiss();
+      return;
+    }
+    if (etag ? etag === lastFrameETag : !lastFrameETag && sequence === lastFrameSequence){
+      if (frameMisses >= 10 && frameUrl) setFrameVisible(true);
+      frameMisses = 0;
+      if (res.body) await res.body.cancel();
+      return;
+    }
+    const blob = await res.blob();
+    if (S.terminated) return;
+    lastFrameSequence = sequence;
+    lastFrameETag = etag;
+    frameMisses = 0;
+    if (pendingFrames.length >= FRAME_LIMIT) pendingFrames.shift();
+    pendingFrames.push({blob, receivedAt:performance.now()});
+    presentFrames();
+  } catch (e) {
+    if (!S.terminated) frameMiss();
+  } finally {
+    frameBusy = false;
+  }
+}
+const framePollTimer = setInterval(refresh3DFrame, FRAME_MS);
+const frameFpsTimer = setInterval(()=>{
+  const now = performance.now();
+  while (frameStamps.length && now - frameStamps[0] > 1000) frameStamps.shift();
+  $("fpsLabel").textContent = frameStamps.length > 0
+    ? (frameStamps.length + " FPS · 3D")
+    : (frameUrl ? "3D 画面（暂无新帧）" : "3D 画面（等待首帧）");
+}, 500);
+
+function stopFrames(){
+  clearInterval(framePollTimer);
+  clearInterval(frameFpsTimer);
+  clearTimeout(frameTimer);
+  frameAbort.abort();
+  pendingFrames.length = 0;
+  frameStamps.length = 0;
+  $("live3d").removeAttribute("src");
+  if (frameUrl) URL.revokeObjectURL(frameUrl);
+  frameUrl = null;
+  setFrameVisible(false);
+  $("stage3dEmpty").textContent = TXT.terminated;
+  $("fpsLabel").textContent = TXT.terminated;
+}
+
+/* ============ 相位/进度文字（原 2D 场景内的角标，现改为信息行 + 相位标签） ============ */
+function renderPhaseInfo(){
+  const info = $("animInfo");
+  const lab = $("phaseLabel");
+  if (!info || !lab) return;
+  if (S.state === 3 || S.state === 4){
+    const m = S.motion || {};
+    const ph = PHASE_CN[m.phase] || "—";
+    info.textContent = "第 " + (m.attempt_no || (S.progress.completed + 1)) + " 次 · " +
+      (m.fruit_id || "—") + " · 相位 " + ph;
+    lab.textContent = "相位：" + ph;
+  } else if (S.state === 7){
+    info.textContent = "会话已终止（进程退出）";
+    lab.textContent = "会话终止";
+  } else if (S.state === 6){
+    info.textContent = "停止中：正在当前水果边界收尾…";
+    lab.textContent = "停止中";
+  } else if (S.state === 5){
+    info.textContent = "本轮完成（可再次【启动】或【复位】）";
+    lab.textContent = "本轮完成";
+  } else if (S.state === 2){
+    info.textContent = "待机场景（3D 实时画面）";
+    lab.textContent = "待机场景";
+  } else {
+    info.textContent = "正在加载场景…";
+    lab.textContent = "加载中…";
+  }
+}
+
+
+/* ============ 事件接入（SSE，连接即快照 + 10 Hz 快照） ============ */
+let es = null;
+function applySnapshot(s){
+  const vr = (s.view && s.view.view_reset) || 0;
+  if (s.run_id === S.runId && vr < S.view.view_reset) return;
+  let curveChanged = false;
+  if (s.run_id && s.run_id !== S.runId){
+    const isFirst = S.runId === null;
+    curveChanged = S.attempts.length > 0;
+    S.runId = s.run_id; S.attempts = []; evRows.length = 0; S.errFatal = null;
+    if (!isFirst){
+      pushEvent("okline", "新一轮运行已开始（同配置同 seed 重建）");
+    }
+  }
+  const prevState = S.state;
+  S.state = s.state;
+  S.stateLabel = s.state_label;
+  if (s.state === 7) onTerminated(null);
+  if (applyViewReset(vr)) curveChanged = true;
+  S.stats = s.stats || {};
+  S.progress = s.progress || S.progress;
+  if (s.view) setViewSpeed(s.view.speed);
+  S.motion = s.motion || S.motion;
+  if (Array.isArray(s.recent_attempts) && s.recent_attempts.length){
+    if (mergeAttempts(s.recent_attempts)) curveChanged = true;
+    if (!S.restoredHint && s.state >= 3){
+      S.restoredHint = true;
+      pushEvent("okline", TXT.recovered + "（逐次记录 " + S.attempts.length + " 条，无丢失）");
+    }
+  }
+  syncMotionFromSnapshot(s);
+  renderBadge(); renderStats(); renderControls();
+  if (curveChanged) renderCurve();
+  renderPhaseInfo(); renderPickLayer();
+  if (S.state !== prevState) presentFrames();
+}
+
+function syncMotionFromSnapshot(s){
+  const m = s.motion || {};
+  if (m.gripper_xyz) target.arm = m.gripper_xyz.slice();
+  /* 拖动中不覆盖乐观坐标，避免 10 Hz 快照把手指下的手柄拽回旧位置。 */
+  if (m.fruit_xyz && typeof m.fruit_xyz === "object" && !dragFid){
+    const incoming = m.fruit_xyz;
+    const fids = Object.keys(incoming);
+    /* 后端每次都给全量坐标：先删掉已不存在的水果（重新生成会换数量/编号），
+       否则会残留拖不动的"幽灵手柄"。空对象视为未就绪，不清空。 */
+    if (fids.length){
+      Object.keys(target.fruits).forEach(fid=>{
+        if (!(fid in incoming)) delete target.fruits[fid];
+      });
+      fids.forEach(fid=>{ target.fruits[fid] = incoming[fid].slice(); });
+    }
+  }
+  target.carried = m.carried_fruit_id || null;
+}
+
+/* layout 事件的 reason → 中文文案（后端可能给 regenerate / rearrange / initial /
+   cycle_done / move，未知一律按拖动处理）。 */
+function layoutReasonLabel(reason){
+  if (reason === "regenerate") return "重新生成";
+  if (reason === "rearrange") return "随机重排";
+  if (reason === "initial") return "初始布局";
+  if (reason === "cycle_done") return "本轮结果";
+  return "拖动";
+}
+
+function onEvent(ev){
+  let msg;
+  try { msg = JSON.parse(ev.data); } catch(e){ return; }
+  if (!msg || !msg.type) return;
+  if (msg.type === "snapshot"){ applySnapshot(msg); return; }
+  if (msg.type === "attempt"){
+    if (msg.run_id && msg.run_id !== S.runId) return;
+    const a = msg.record || {};
+    if (mergeAttempts([a])) renderCurve();
+    if (msg.stats && (msg.stats.attempts || 0) >= (S.stats.attempts || 0)){
+      S.stats = msg.stats;
+    }
+    pushEvent(a.ok ? "okline" : "errline", fmtAttempt(a));
+    lastAttemptNo = a.attempt_no;
+    renderStats();
+    return;
+  }
+  if (msg.type === "layout"){
+    S.motion = {phase:"IDLE", attempt_no:0, fruit_id:msg.fruit_id || null,
+                gripper_xyz:null, fruit_xyz:msg.fruit_xyz || {},
+                carried_fruit_id:null, t_sim:0};
+    syncMotionFromSnapshot({motion:S.motion});
+    const what = layoutReasonLabel(msg.reason);
+    /* 拖动过程会连续产生 layout 事件（每 ~55 ms 一次），不逐条刷事件条，
+       改为松手时由 endDrag 记一条汇总，避免把事件条冲掉。 */
+    if (what !== "拖动"){
+      pushEvent("okline", "布局已更新（" + what + "）：" +
+        Object.keys(msg.fruit_xyz || {}).length + " 颗水果");
+    }
+    renderPhaseInfo(); renderPickLayer();
+    return;
+  }
+  if (msg.type === "phase"){
+    S.motion = {phase: msg.phase, attempt_no: msg.attempt_no, fruit_id: msg.fruit_id,
+                gripper_xyz: msg.gripper_xyz, carried_fruit_id: msg.carried_fruit_id,
+                fruit_xyz: msg.fruit_xyz, t_sim: msg.t_sim};
+    syncMotionFromSnapshot({motion: S.motion});
+    renderPhaseInfo();
+    return;
+  }
+  if (msg.type === "state"){
+    const prev = S.state;
+    S.state = msg.state; S.stateLabel = msg.label;
+    S.paused = (msg.state === 3 || msg.state === 4) ? S.paused : false;
+    if (msg.state === 6 && prev !== 6){
+      pushEvent("warnline", "收到 STOP：正在当前水果边界收尾（停止中）…");
+    }
+    if (msg.state === 5 && prev !== 5){
+      pushEvent(S.errFatal ? "errline" : "okline",
+        S.errFatal ? "[FATAL] 本轮以错误结束，请按处置建议重启"
+                   : "本轮完成：产物已就绪（会话保持，可再次【启动】或【复位】）");
+    }
+    if (msg.state === 7){
+      onTerminated(msg.detail);
+    }
+    renderBadge(); renderControls(); renderPhaseInfo(); renderPickLayer();
+    if (S.state !== prev) presentFrames();
+    return;
+  }
+  if (msg.type === "degrade"){
+    const lvl = msg.level || "D?";
+    const txt = lvl === "D2" ? "D2 运动学携带已启用，本轮继续"
+      : lvl === "D4" ? ("第 " + (msg.attempt_no||"?") + " 次重试 1 次（" + msg.code + "），本轮仍在处理")
+      : lvl === "D1" ? "录制已降级，分拣继续"
+      : (msg.action || "降级");
+    pushEvent("warnline", "[WARN][" + lvl + "][" + msg.code + "] " + txt);
+    return;
+  }
+  if (msg.type === "fatal"){
+    S.errFatal = msg;
+    pushEvent("errline", "[FATAL][" + msg.code + "] " + (msg.message || "") + "，请按运行说明重启");
+    renderBadge();
+  }
+}
+
+/* ⑦ 会话终止：终态，进程即将退出 —— 断开 SSE、禁用全部控件、不再自动重连 */
+function onTerminated(detail){
+  if (S.terminated) return;
+  S.terminated = true;
+  stopFrames();
+  dragFid = null;
+  ensureFruitPolling(false);
+  if (layoutOpen){
+    layoutOpen = false;
+    $("layoutBar").classList.remove("on");
+    $("btnLayout").textContent = BTN.btnLayout ? BTN.btnLayout.label : "布局编辑";
+  }
+  renderPickLayer();
+  pushEvent(S.errFatal ? "errline" : "okline",
+    "[会话终止] " + (detail || "进程按原退出码结束（正常为 0）") +
+    "；如需再次演示，请重新运行 run.bat 后再打开本页");
+  if (es) { try { es.close(); } catch(e){} es = null; }
+  S.connected = false;
+  $("btnReconnect").style.display = "none";
+  setCtlMsg(TXT.terminated + "：进程已退出，本页不再可用", "err");
+  $("phaseLabel").textContent = TXT.terminated;
+  $("conn").textContent = "连接已关闭（会话终止）";
+  $("conn").className = "tag off";
+}
+
+function connect(){
+  if (es) { try { es.close(); } catch(e){} }
+  const connectStart = performance.now();
+  es = new EventSource("/api/events");
+  es.onopen = ()=>{
+    S.connected = true; S.restoredHint = false;
+    $("btnReconnect").style.display = "none";
+    renderBadge(); renderControls();
+    const ms = Math.round(performance.now() - connectStart);
+    setCtlMsg("已连接（" + ms + " ms）", "ok");
+  };
+  es.onmessage = onEvent;
+  es.onerror = ()=>{
+    S.connected = false;
+    if (S.terminated){           /* 会话终止后的正常断连：不提示重连 */
+      $("btnReconnect").style.display = "none";
+      renderBadge(); renderControls();
+      return;
+    }
+    $("btnReconnect").style.display = "inline-block";
+    renderBadge(); renderControls();
+    setCtlMsg(TXT.offline, "err");
+  };
+}
+$("btnReconnect").onclick = connect;
+
+/* ============ 启动 ============ */
+function boot(){
+  renderBadge(); renderStats(); renderCurve(); renderControls();
+  $("empty2").textContent = TXT.emptyStats;
+  renderPhaseInfo();
+  renderPickLayer();
+  refresh3DFrame();
+  connect();
+}
+boot();
+</script>
+</body>
+</html>

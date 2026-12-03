@@ -1,4 +1,30 @@
-# WorldMind-Agent V2.0 — 统一科研候选版
+# WorldMind-Agent
+
+## 整合工作台
+
+WorldMind Studio 在同一条 MuJoCo 轨迹上推移橙色积木、堆叠绿色积木，再把苹果和李子放入各自的箱子。积木推移和抓取使用 WorldMind 的 RGB-D 观测和 GRU 控制。水果使用 ChromaPick 的分类、夹持和落箱逻辑。浏览器工作台、任务队列和运行记录来自 Motus Agent Studio。
+
+在项目根目录运行以下命令。前端构建需要 Node.js 22.12 或更高版本。Python 环境需要安装 PyTorch 和 `requirements.txt` 中的依赖。混合场景的夹持约束需要 MuJoCo 3.2.3 或更高的 3.x 版本。[MuJoCo 版本说明](https://mujoco.readthedocs.io/en/3.2.3/changelog.html)
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+npm.cmd --prefix apps/web ci
+npm.cmd --prefix apps/web run build
+& $python -m uvicorn worldmind.studio.main:app --host 127.0.0.1 --port 8870
+```
+
+打开 [本机工作台](http://127.0.0.1:8870/)，运行默认任务「推移、堆叠和分拣」。工作台显示初始画面、动作阶段和物理报告。运行记录保存在 `local/studio`。目录中的双臂交接等演示使用原 Motus 模拟模型。RoboTwin 专家脚本位于 `scripts/robotwin_stack.py`。
+
+命令行可直接运行同一混合场景。完整的 ChromaPick 水果分拣也使用这个 Python 环境。第二条命令执行一轮分拣，并保存每个水果的结果。
+
+```powershell
+& $python -m worldmind.workcell --seed 42 --out local/workcell-seed42.json
+& $python -m worldmind.chroma.main --no-dashboard --no-record --seed 4
+```
+
+在 ChromaPick 命令中省略 `--no-dashboard` 即可打开布局编辑和实时分拣看板。浏览器地址为 [本机分拣看板](http://127.0.0.1:8765/)。
+
+## V2.0 科研候选版
 
 ## 1. 交付范围
 

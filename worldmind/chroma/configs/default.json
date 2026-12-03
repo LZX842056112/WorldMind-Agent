@@ -1,0 +1,609 @@
+{
+  "config_version": 1,
+  "seed": 20261126,
+  "dt": 0.002,
+  "fruits": {
+    "apple": 1,
+    "banana": 1,
+    "orange": 1,
+    "mandarin": 1,
+    "pomelo": 1,
+    "plum": 1,
+    "pear": 1,
+    "grape": 1,
+    "peach": 1,
+    "kiwi": 1
+  },
+  "generation": {
+    "random_counts": true,
+    "randomize_seed": true,
+    "min_per_class": 1,
+    "max_per_class": 2,
+    "total_min": 10,
+    "total_max": 16,
+    "min_spacing": 0.075,
+    "min_radius": 0.2
+  },
+  "spawn_area": {
+    "x": [
+      -0.3,
+      0.3
+    ],
+    "y": [
+      -0.3,
+      -0.05
+    ],
+    "table_z": 0.4
+  },
+  "arm": {
+    "shoulder": [
+      0.0,
+      0.0,
+      0.6
+    ],
+    "l1": 0.35,
+    "l2": 0.3,
+    "q_limits": {
+      "base": [
+        -3.14,
+        3.14
+      ],
+      "shoulder": [
+        -2.2,
+        2.2
+      ],
+      "elbow": [
+        -2.6,
+        2.6
+      ]
+    },
+    "approach_z": 0.12
+  },
+  "bins": [
+    {
+      "class": "apple",
+      "center": [
+        -0.4725,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "banana",
+      "center": [
+        -0.3675,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "orange",
+      "center": [
+        -0.2625,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "mandarin",
+      "center": [
+        -0.1575,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "pomelo",
+      "center": [
+        -0.0525,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "plum",
+      "center": [
+        0.0525,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "pear",
+      "center": [
+        0.1575,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "grape",
+      "center": [
+        0.2625,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "peach",
+      "center": [
+        0.3675,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    },
+    {
+      "class": "kiwi",
+      "center": [
+        0.4725,
+        0.15
+      ],
+      "half": [
+        0.045,
+        0.09
+      ],
+      "floor_z": 0.4,
+      "top_z": 0.48
+    }
+  ],
+  "control": {
+    "kp": 120.0,
+    "kd": 12.0,
+    "settle_steps": 50
+  },
+  "grasp": {
+    "carry_tol": 0.01,
+    "finger_travel": 0.012
+  },
+  "recording": {
+    "enabled": true,
+    "fps": 10,
+    "width": 640,
+    "height": 480,
+    "max_seconds": 12
+  },
+  "output_dir": "local/chroma",
+  "dashboard": {
+    "enabled": true,
+    "port": 8765,
+    "max_clients": 4,
+    "queue_size": 256,
+    "push_interval_ms": 100
+  },
+  "visual": {
+    "camera": {
+      "pos": [
+        0.85,
+        -1.05,
+        0.88
+      ],
+      "look": [
+        0.0,
+        0.0,
+        0.52
+      ],
+      "fovy": 40.0
+    },
+    "lights": {
+      "key": {
+        "pos": [
+          1.1,
+          -1.3,
+          1.0
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.45
+        ],
+        "intensity": 1.05,
+        "castshadow": true,
+        "directional": true,
+        "color": [
+          1.0,
+          0.96,
+          0.9
+        ]
+      },
+      "fill": {
+        "pos": [
+          -0.9,
+          0.6,
+          1.2
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.45
+        ],
+        "intensity": 0.35,
+        "castshadow": false,
+        "directional": true,
+        "color": [
+          0.78,
+          0.87,
+          1.0
+        ]
+      },
+      "rim": {
+        "pos": [
+          0.1,
+          0.95,
+          1.05
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.45
+        ],
+        "intensity": 0.25,
+        "castshadow": false,
+        "directional": true,
+        "color": [
+          0.92,
+          0.95,
+          1.0
+        ]
+      }
+    },
+    "materials": {
+      "apple": {
+        "color": [
+          0.86,
+          0.16,
+          0.14,
+          1.0
+        ],
+        "specular": 0.7,
+        "shininess": 0.85
+      },
+      "banana": {
+        "color": [
+          0.95,
+          0.78,
+          0.1,
+          1.0
+        ],
+        "specular": 0.55,
+        "shininess": 0.6
+      },
+      "orange": {
+        "color": [
+          0.95,
+          0.48,
+          0.1,
+          1.0
+        ],
+        "specular": 0.75,
+        "shininess": 0.9
+      },
+      "mandarin": {
+        "color": [
+          0.96,
+          0.62,
+          0.12,
+          1.0
+        ],
+        "specular": 0.7,
+        "shininess": 0.85
+      },
+      "pomelo": {
+        "color": [
+          0.86,
+          0.9,
+          0.45,
+          1.0
+        ],
+        "specular": 0.55,
+        "shininess": 0.7
+      },
+      "plum": {
+        "color": [
+          0.48,
+          0.22,
+          0.6,
+          1.0
+        ],
+        "specular": 0.65,
+        "shininess": 0.8
+      },
+      "pear": {
+        "color": [
+          0.72,
+          0.85,
+          0.3,
+          1.0
+        ],
+        "specular": 0.6,
+        "shininess": 0.75
+      },
+      "grape": {
+        "color": [
+          0.42,
+          0.24,
+          0.62,
+          1.0
+        ],
+        "specular": 0.7,
+        "shininess": 0.85
+      },
+      "peach": {
+        "color": [
+          0.96,
+          0.68,
+          0.68,
+          1.0
+        ],
+        "specular": 0.55,
+        "shininess": 0.7
+      },
+      "kiwi": {
+        "color": [
+          0.54,
+          0.6,
+          0.36,
+          1.0
+        ],
+        "specular": 0.5,
+        "shininess": 0.65
+      },
+      "arm": {
+        "color": [
+          0.3,
+          0.36,
+          0.45,
+          1.0
+        ],
+        "specular": 0.85,
+        "shininess": 0.95
+      },
+      "joint": {
+        "color": [
+          0.92,
+          0.7,
+          0.2,
+          1.0
+        ],
+        "specular": 0.9,
+        "shininess": 0.95
+      },
+      "arm_dark": {
+        "color": [
+          0.17,
+          0.2,
+          0.25,
+          1.0
+        ],
+        "specular": 0.55,
+        "shininess": 0.7
+      },
+      "arm_light": {
+        "color": [
+          0.62,
+          0.67,
+          0.74,
+          1.0
+        ],
+        "specular": 0.8,
+        "shininess": 0.9
+      },
+      "metal": {
+        "color": [
+          0.76,
+          0.78,
+          0.82,
+          1.0
+        ],
+        "specular": 0.95,
+        "shininess": 0.98
+      },
+      "rubber": {
+        "color": [
+          0.09,
+          0.1,
+          0.11,
+          1.0
+        ],
+        "specular": 0.1,
+        "shininess": 0.15
+      },
+      "joint_accent": {
+        "color": [
+          0.86,
+          0.52,
+          0.16,
+          1.0
+        ],
+        "specular": 0.88,
+        "shininess": 0.92
+      },
+      "table": {
+        "color": [
+          0.27,
+          0.29,
+          0.32,
+          1.0
+        ],
+        "specular": 0.02,
+        "shininess": 0.05
+      },
+      "ground": {
+        "color": [
+          0.35,
+          0.37,
+          0.39,
+          1.0
+        ],
+        "specular": 0.02,
+        "shininess": 0.05
+      },
+      "bin": {
+        "color": [
+          0.45,
+          0.5,
+          0.58,
+          1.0
+        ],
+        "specular": 0.6,
+        "shininess": 0.7
+      },
+      "bin_apple": {
+        "color": [
+          0.7,
+          0.22,
+          0.2,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_banana": {
+        "color": [
+          0.78,
+          0.64,
+          0.16,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_orange": {
+        "color": [
+          0.82,
+          0.42,
+          0.14,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_mandarin": {
+        "color": [
+          0.88,
+          0.55,
+          0.16,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_pomelo": {
+        "color": [
+          0.78,
+          0.82,
+          0.38,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_plum": {
+        "color": [
+          0.46,
+          0.3,
+          0.55,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_pear": {
+        "color": [
+          0.66,
+          0.76,
+          0.32,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_grape": {
+        "color": [
+          0.44,
+          0.3,
+          0.58,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_peach": {
+        "color": [
+          0.86,
+          0.6,
+          0.6,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "bin_kiwi": {
+        "color": [
+          0.54,
+          0.6,
+          0.36,
+          1.0
+        ],
+        "specular": 0.45,
+        "shininess": 0.55
+      },
+      "stem": {
+        "color": [
+          0.24,
+          0.34,
+          0.18,
+          1.0
+        ],
+        "specular": 0.25,
+        "shininess": 0.3
+      }
+    },
+    "shadows": true,
+    "fruit_detail": true
+  }
+}

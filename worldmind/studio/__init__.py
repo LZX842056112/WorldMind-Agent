@@ -1,0 +1,1 @@
+"""Motus Agent application."""
