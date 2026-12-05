@@ -214,3 +214,11 @@ def test_restart_keeps_finished_runs_and_marks_interrupted_work(app_factory, tmp
         assert interrupted["status"] == "failed"
         assert interrupted["error"]["code"] == "interrupted"
         assert wait_for_terminal(connected, pending_id)["status"] == "success"
+
+
+def test_physical_dependency_unavailable_is_not_queued(client, monkeypatch):
+    monkeypatch.setattr('worldmind.studio.main.physical_available', lambda root: (False, 'missing mujoco'))
+    status = client.get('/api/v1/models/status').json()
+    assert status['ready'] and not status['physical_dependencies_available']
+    response = client.post('/api/v1/runs', json={'instruction': '混合工作站'})
+    assert response.status_code == 503

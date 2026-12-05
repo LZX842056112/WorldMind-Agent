@@ -129,7 +129,7 @@ def run_memory_evaluation_command(args, parser):
 
 
 def main():
-    p=argparse.ArgumentParser(description=f'WorldMind-Agent V{__version__} CPU MuJoCo'); sub=p.add_subparsers(dest='cmd',required=True)
+    p=argparse.ArgumentParser(description=f'KineWeave V{__version__} CPU MuJoCo'); sub=p.add_subparsers(dest='cmd',required=True)
     c=sub.add_parser('collect'); c.add_argument('--episodes',type=int,default=120); c.add_argument('--seed',type=int,default=42); c.add_argument('--max-steps',type=int,default=100); c.add_argument('--task',choices=['both','push','grasp'],default='both'); c.add_argument('--out',default='local/data.npz')
     t=sub.add_parser('train'); t.add_argument('--data',default='local/data.npz'); t.add_argument('--out',default='local/model.pt'); t.add_argument('--epochs',type=int,default=15); t.add_argument('--hidden',type=int,default=96); t.add_argument('--members',type=int,default=3); t.add_argument('--rollout',type=int,default=4); t.add_argument('--seed',type=int,default=42)
     r=sub.add_parser('run'); r.add_argument('--task',choices=['push','grasp'],default='push'); r.add_argument('--domain',choices=['nominal','random','ood'],default='random'); r.add_argument('--policy',choices=['random','scripted','mpc'],default='scripted'); r.add_argument('--seed',type=int,default=20000); r.add_argument('--out',default='local/trace.json'); r.add_argument('--plot',default='local/trace.png'); r.add_argument('--view',action='store_true')

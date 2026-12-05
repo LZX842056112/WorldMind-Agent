@@ -49,6 +49,9 @@ def evaluate(train,val,holdout,candidate,out,rssm_path=None):
         if sha(file)!=expected:raise ValueError('Candidate provenance mismatch')
     metrics=graphwm.evaluate(graphwm.load_model(p/'graph.pt'),graphwm.extract(h['missions']));success=sum(curriculum.accepted(m) for m in h['missions'])
     result={'kind':'v2_shadow_holdout','holdout_sha256':sha(holdout),'graph_sha256':f['graph_sha256'],'metrics':metrics,'persistence_nonregression':bool(np.mean(metrics['node_rmse_m'][:3])<=np.mean(metrics['persistence_rmse_m'][:3])),'base_accepted':success,'missions':len(h['missions']),'deployment_authorized':False}
+    result['node_nonregression'] = graphwm.per_object_nonregression(metrics)
+    result['extraction_coverage'] = graphwm.extraction_coverage(h['missions'])
+    result['all_object_nonregression'] = all(result['node_nonregression'][n] for n in ('orange', 'green'))
     if rssm_path:
         rm=rssm.load_model(rssm_path); rows=[r for m in h['missions'] for sk in m['skills'] for r in sk['trace'] if 'next_state' in r]
         t=lambda k:torch.tensor(np.asarray([r[k] for r in rows]),dtype=torch.float32)

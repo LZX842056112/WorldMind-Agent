@@ -283,6 +283,7 @@ class RunWorker:
     def _run_workcell(self, run: RunDetails) -> None:
         from ..chroma.scene_model import FRUIT_LABELS
         from ..workcell import run_workcell
+        from ..nextgen.runtime import is_goal_request, run_goals
 
         run_id = run.run_id
         steps = 0
@@ -319,7 +320,8 @@ class RunWorker:
             status=RunStatus.RUNNING, data={"task_id": WORKCELL_TASK},
             changes={"task_id": WORKCELL_TASK},
         )
-        report = run_workcell(run.config.seed, on_stage=on_stage, check_active=check_active)
+        report = (run_goals(run.instruction, run.config.seed, on_stage=on_stage, check_active=check_active)
+                  if is_goal_request(run.instruction) else run_workcell(run.config.seed, on_stage=on_stage, check_active=check_active))
         check_active()
         report_url = self.store.save_report(run_id, report).url
         evaluation = {"success": report["success"], "goals_completed": sum(report["goals"].values()),

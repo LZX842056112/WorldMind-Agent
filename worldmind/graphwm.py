@@ -32,6 +32,34 @@ def extract(missions):
                 rows.append({'seed':mission['seed'],'domain':mission['domain'],'layout':mission['layout'],'pos':positions(prev,r['state'][:3]).tolist(),'next':positions(r['graph'],r['next_state'][:3]).tolist(),'action':r['action'],'target':[int(skill['target']==n) for n in NAMES[1:3]],'risk':int(bool(r['info']['unsafe'] or r['info']['extra_contacts']))});prev=r['graph']
     return rows
 
+def extraction_coverage(missions):
+    """Report omitted transitions; terminal safety failures may lack a next observation."""
+    total = unsafe = omitted = omitted_unsafe = 0
+    for mission in missions:
+        for skill in mission['skills']:
+            usable = skill.get('initial_graph') is not None
+            for row in skill['trace']:
+                total += 1
+                risky = bool(row['info']['unsafe'] or row['info']['extra_contacts'])
+                unsafe += int(risky)
+                usable = usable and 'graph' in row and 'next_state' in row
+                if not usable:
+                    omitted += 1
+                    omitted_unsafe += int(risky)
+    return {'transitions': total, 'risk_positive': unsafe, 'omitted': omitted,
+            'omitted_risk_positive': omitted_unsafe,
+            'retained_risk_positive': unsafe - omitted_unsafe}
+
+
+def per_object_nonregression(metrics):
+    """Separate diagnostic; do not confuse aggregate RMSE with each object."""
+    predicted = np.asarray(metrics['node_rmse_m'], dtype=float)
+    baseline = np.asarray(metrics['persistence_rmse_m'], dtype=float)
+    if predicted.shape != (4,) or baseline.shape != (4,) or not (np.isfinite(predicted).all() and np.isfinite(baseline).all()):
+        raise ValueError('Invalid node metrics')
+    return {name: bool(predicted[i] <= baseline[i]) for i, name in enumerate(NAMES)}
+
+
 def arrays(rows):
     if not rows: raise ValueError('Empty graph data')
     x,a,t,y,r=[torch.tensor([v[k] for v in rows],dtype=torch.float32) for k in ('pos','action','target','next','risk')]

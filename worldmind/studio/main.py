@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .agent import RunWorker
+from .availability import physical_available
 from .catalog import TASKS, WORKCELL_TASK, match_instruction
 from .schemas import (
     TERMINAL_STATUSES,
@@ -64,7 +65,7 @@ def create_app(
         finally:
             await run_in_threadpool(worker.close)
 
-    application = FastAPI(title="WorldMind Studio", lifespan=lifespan)
+    application = FastAPI(title="KineWeave Studio", lifespan=lifespan)
 
     def existing_run(run_id: str) -> RunDetails:
         run = store.get(run_id)
@@ -84,7 +85,10 @@ def create_app(
 
     @application.get("/api/v1/models/status")
     def model_status() -> dict[str, str | bool]:
-        return {"model": "worldmind", "environment": "mujoco", "device": "cpu", "ready": worker.ready}
+        available, reason = physical_available(PROJECT_ROOT)
+        return {"model": "worldmind", "environment": "mujoco", "device": "cpu",
+                "ready": worker.ready, "physical_dependencies_available": available,
+                "physical_dependency_status": reason, "mock_ready": worker.ready}
 
     @application.get("/api/v1/tasks")
     def tasks() -> TaskList:
@@ -111,7 +115,15 @@ def create_app(
         if not worker.ready:
             raise HTTPException(503, "任务执行器尚未就绪。")
         task = match_instruction(request.instruction)
-        if task is not None and task.id == WORKCELL_TASK:
+        from ..nextgen.runtime import is_goal_request, parse_goals
+        goal_request = is_goal_request(request.instruction)
+        if goal_request:
+            try: parse_goals(request.instruction)
+            except ValueError as exc: raise HTTPException(422, str(exc)) from exc
+        if goal_request or (task is not None and task.id == WORKCELL_TASK):
+            available, reason = physical_available(PROJECT_ROOT)
+            if not available:
+                raise HTTPException(503, f"物理工作站不可用：{reason}")
             request = request.model_copy(update={"model": "worldmind", "environment": "mujoco"})
         elif request.environment != "mock" or request.model != "mock":
             raise HTTPException(422, "该指令没有对应的物理场景。")

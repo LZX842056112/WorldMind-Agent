@@ -105,11 +105,16 @@ class ArmEnv:
 
     def _advance(self, action):
         """Advance the same physics state for a skill or its placement phase."""
+        action = np.asarray(action, dtype=np.float32)
+        if action.shape != (4,) or not np.isfinite(action).all():
+            raise ValueError('Expected four finite control values')
         u=decode_action(action)
         self.data.ctrl[:] = [*u[:3],u[3],u[3]]
         unsafe=False
         for _ in range(self.substeps):
             self.mj.mj_step(self.model,self.data)
+            if not (np.isfinite(self.data.qpos).all() and np.isfinite(self.data.qvel).all()):
+                raise FloatingPointError('Nonfinite MuJoCo integration state')
             unsafe |= self.contacts()[1]
         return unsafe
 

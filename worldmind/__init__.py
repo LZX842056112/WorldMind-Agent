@@ -1,2 +1,2 @@
-"""WorldMind-Agent with language planning and adaptive RGB-D control."""
-__version__ = '2.0.0'
+"""KineWeave: embodied agent research platform (legacy worldmind namespace)."""
+__version__ = "3.0.0-rc1"

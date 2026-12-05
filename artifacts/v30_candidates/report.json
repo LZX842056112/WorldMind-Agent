@@ -1,0 +1,456 @@
+{
+  "version": "3.0.0-rc1",
+  "source": "historical physical RGB-D state/graph records",
+  "datasets": [
+    {
+      "role": "train",
+      "sha256": "c73d24dc994dc1e210af3f7af253f4878e728aea6b53eedac7a91414e96e0a31",
+      "seeds": 24,
+      "total": 416,
+      "retained": 416,
+      "risk_positive": 0,
+      "retained_risk_positive": 0,
+      "windows": 326
+    },
+    {
+      "role": "val",
+      "sha256": "0bb8a83a2670b6f94ece50e4bdcbfc5d632ebec4a0d9539472f729ac8adc5384",
+      "seeds": 8,
+      "total": 140,
+      "retained": 140,
+      "risk_positive": 0,
+      "retained_risk_positive": 0,
+      "windows": 110
+    },
+    {
+      "role": "holdout",
+      "sha256": "97c2a700649f3c0711951d5d4e59637e214c089bb10b522bd7dae2bfec3032b7",
+      "seeds": 16,
+      "total": 274,
+      "retained": 274,
+      "risk_positive": 0,
+      "retained_risk_positive": 0,
+      "windows": 214
+    }
+  ],
+  "horizon": 4,
+  "epochs": 18,
+  "seed": 42,
+  "models": {
+    "graph": {
+      "model_sha256": "1b9642c7d643f4b0f448a2e8ab7c3f4233e6bf57a51492562f81f5b09351f8c1",
+      "validation_history": [
+        0.049987319158390164,
+        0.04799610760528594,
+        0.045245327171869576,
+        0.0467679095454514,
+        0.04659055732190609,
+        0.04388753359671682,
+        0.043526185443624854,
+        0.04324061586521566,
+        0.042036782135255635,
+        0.04055906180292368,
+        0.03956743411254138,
+        0.03759825858287513,
+        0.03626386437099427,
+        0.03562327555846423,
+        0.03476432093884796,
+        0.03472417255397886,
+        0.03386064094956964,
+        0.0335965882986784
+      ],
+      "validation": {
+        "windows": 110,
+        "nodes": {
+          "green": {
+            "rmse_m": [
+              0.019980378448963165,
+              0.03773053362965584,
+              0.05200543999671936,
+              0.06289641559123993
+            ],
+            "persistence_m": [
+              0.026845907792448997,
+              0.05312804505228996,
+              0.07750669866800308,
+              0.09979069232940674
+            ],
+            "windows": 110
+          },
+          "hand": {
+            "rmse_m": [
+              0.06265969574451447,
+              0.09719107300043106,
+              0.11875808238983154,
+              0.13216251134872437
+            ],
+            "persistence_m": [
+              0.07140465825796127,
+              0.11692636460065842,
+              0.15132299065589905,
+              0.1761084645986557
+            ],
+            "windows": 110
+          },
+          "orange": {
+            "rmse_m": [
+              0.011427925899624825,
+              0.021532727405428886,
+              0.029093123972415924,
+              0.03410616144537926
+            ],
+            "persistence_m": [
+              0.016159173101186752,
+              0.03142090514302254,
+              0.04549591243267059,
+              0.05834399536252022
+            ],
+            "windows": 110
+          }
+        },
+        "all_object_nonregression": true,
+        "score": 0.0335965882986784,
+        "risk": {
+          "positive_window_steps": 0,
+          "negative_window_steps": 440,
+          "brier": 0.004909454379230738,
+          "calibration_supported": false,
+          "bins": [
+            {
+              "lower": 0.0,
+              "count": 422,
+              "mean_probability": 0.013698536902666092,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.2,
+              "count": 18,
+              "mean_probability": 0.29751724004745483,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            },
+            {
+              "lower": 0.6,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            },
+            {
+              "lower": 0.8,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            }
+          ]
+        }
+      },
+      "holdout": {
+        "windows": 214,
+        "nodes": {
+          "green": {
+            "rmse_m": [
+              0.020069891586899757,
+              0.037924040108919144,
+              0.0522039495408535,
+              0.0629633218050003
+            ],
+            "persistence_m": [
+              0.02697077766060829,
+              0.05359363928437233,
+              0.07830141484737396,
+              0.10078473389148712
+            ],
+            "windows": 214
+          },
+          "hand": {
+            "rmse_m": [
+              0.06300713121891022,
+              0.09728006273508072,
+              0.11866851896047592,
+              0.13196781277656555
+            ],
+            "persistence_m": [
+              0.07183551043272018,
+              0.11729250103235245,
+              0.1516377478837967,
+              0.17624837160110474
+            ],
+            "windows": 214
+          },
+          "orange": {
+            "rmse_m": [
+              0.0107168760150671,
+              0.020075134932994843,
+              0.026849865913391113,
+              0.03101060912013054
+            ],
+            "persistence_m": [
+              0.015378194861114025,
+              0.029790760949254036,
+              0.042944036424160004,
+              0.05474096164107323
+            ],
+            "windows": 214
+          }
+        },
+        "all_object_nonregression": true,
+        "score": 0.03272671112790704,
+        "risk": {
+          "positive_window_steps": 0,
+          "negative_window_steps": 856,
+          "brier": 0.00492930319160223,
+          "calibration_supported": false,
+          "bins": [
+            {
+              "lower": 0.0,
+              "count": 820,
+              "mean_probability": 0.014177246950566769,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.2,
+              "count": 36,
+              "mean_probability": 0.29276585578918457,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            },
+            {
+              "lower": 0.6,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            },
+            {
+              "lower": 0.8,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            }
+          ]
+        }
+      },
+      "control_authorized": false
+    },
+    "rssm": {
+      "model_sha256": "01a81212434c2eca9ec255e77b3e7618a3e199673ab72a273edb6d15603ae4cb",
+      "validation_history": [
+        0.07309528533369303,
+        0.06968773668631911,
+        0.062457931227982044,
+        0.04856246802955866,
+        0.04374783532693982,
+        0.03865849273279309,
+        0.037147533148527145,
+        0.033413137309253216,
+        0.031246602069586515,
+        0.03010930959135294,
+        0.02811501151882112,
+        0.02699710871092975,
+        0.025788923492655158,
+        0.024681780021637678,
+        0.023584857117384672,
+        0.022582964971661568,
+        0.02158711035735905,
+        0.020671353209763765
+      ],
+      "validation": {
+        "windows": 110,
+        "rmse_m": [
+          0.011449325829744339,
+          0.019106736406683922,
+          0.02347622998058796,
+          0.02865312062203884
+        ],
+        "persistence_m": [
+          0.031333986669778824,
+          0.06172405555844307,
+          0.08987303078174591,
+          0.11559499055147171
+        ],
+        "score": 0.020671353209763765,
+        "risk": {
+          "positive_window_steps": 0,
+          "negative_window_steps": 440,
+          "brier": 0.031104780733585358,
+          "calibration_supported": false,
+          "bins": [
+            {
+              "lower": 0.0,
+              "count": 363,
+              "mean_probability": 0.03166353702545166,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.2,
+              "count": 47,
+              "mean_probability": 0.31044694781303406,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 30,
+              "mean_probability": 0.5071278810501099,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.6,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            },
+            {
+              "lower": 0.8,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            }
+          ]
+        }
+      },
+      "holdout": {
+        "windows": 214,
+        "rmse_m": [
+          0.010578219778835773,
+          0.018918011337518692,
+          0.024733277037739754,
+          0.03118538111448288
+        ],
+        "persistence_m": [
+          0.031046727672219276,
+          0.0613168366253376,
+          0.08930451422929764,
+          0.11469147354364395
+        ],
+        "score": 0.021353722317144275,
+        "risk": {
+          "positive_window_steps": 0,
+          "negative_window_steps": 856,
+          "brier": 0.03378138691186905,
+          "calibration_supported": false,
+          "bins": [
+            {
+              "lower": 0.0,
+              "count": 695,
+              "mean_probability": 0.03153763711452484,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.2,
+              "count": 96,
+              "mean_probability": 0.3128293752670288,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 65,
+              "mean_probability": 0.5078068375587463,
+              "positive_rate": 0.0
+            },
+            {
+              "lower": 0.6,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            },
+            {
+              "lower": 0.8,
+              "count": 0,
+              "mean_probability": null,
+              "positive_rate": null
+            }
+          ]
+        }
+      },
+      "control_authorized": false,
+      "interval_diagnostic": {
+        "target_coverage": 0.9,
+        "validation_scale": [
+          5.189321041107178,
+          4.0907673835754395,
+          3.1245622634887695,
+          2.248033046722412
+        ],
+        "holdout_coverage": [
+          0.8878504633903503,
+          0.8925233483314514,
+          0.9018691778182983,
+          0.8691588640213013
+        ],
+        "holdout_mean_radius_m": [
+          0.0225997157394886,
+          0.043386850506067276,
+          0.055554404854774475,
+          0.05634162202477455
+        ],
+        "note": "Empirical validation quantile, overlapping windows; not a coverage guarantee."
+      }
+    },
+    "jepa": {
+      "model_sha256": "94a055d79074b4beb7507dd4d57e73262f960303acb9fe5536fd43ec8ed80071",
+      "validation_history": [
+        0.19479406252503395,
+        0.15889596566557884,
+        0.1249368954449892,
+        0.10386659391224384,
+        0.08511816617101431,
+        0.07629475649446249,
+        0.06723645329475403,
+        0.06019916385412216,
+        0.05411785468459129,
+        0.04891107976436615,
+        0.04407069180160761,
+        0.03994186222553253,
+        0.037089062854647636,
+        0.03416741080582142,
+        0.03258045203983784,
+        0.03039530711248517,
+        0.029440767131745815,
+        0.02788959303870797
+      ],
+      "validation": {
+        "windows": 110,
+        "rmse_m": [
+          0.035600412636995316,
+          0.023760197684168816,
+          0.022974539548158646,
+          0.02922322228550911
+        ],
+        "persistence_m": [
+          0.031333986669778824,
+          0.06172405555844307,
+          0.08987303078174591,
+          0.11559499055147171
+        ],
+        "score": 0.02788959303870797
+      },
+      "holdout": {
+        "windows": 214,
+        "rmse_m": [
+          0.033676788210868835,
+          0.0227248203009367,
+          0.023072754964232445,
+          0.030141137540340424
+        ],
+        "persistence_m": [
+          0.031046727672219276,
+          0.0613168366253376,
+          0.08930451422929764,
+          0.11469147354364395
+        ],
+        "score": 0.0274038752540946
+      },
+      "control_authorized": false
+    }
+  },
+  "deployment_authorized": false
+}

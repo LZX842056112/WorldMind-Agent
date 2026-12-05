@@ -1,0 +1,98 @@
+test_cold_start_and_invalid_context (test_adaptive.AdaptiveTests.test_cold_start_and_invalid_context) ... ok
+test_duplicate_eval_seeds_rejected (test_adaptive.AdaptiveTests.test_duplicate_eval_seeds_rejected) ... ok
+test_duplicates_current_seed_and_incompatible_history (test_adaptive.AdaptiveTests.test_duplicates_current_seed_and_incompatible_history) ... ok
+test_four_policy_evaluation_uses_frozen_reference (test_adaptive.AdaptiveTests.test_four_policy_evaluation_uses_frozen_reference) ... ok
+test_missing_recovery_counts_against_selection (test_adaptive.AdaptiveTests.test_missing_recovery_counts_against_selection) ... ok
+test_mocked_mission_reverses_failed_adaptive_choice (test_adaptive.AdaptiveTests.test_mocked_mission_reverses_failed_adaptive_choice) ... ok
+test_positive_support_and_success_counterevidence (test_adaptive.AdaptiveTests.test_positive_support_and_success_counterevidence) ... ok
+test_requires_online_mode_and_model_id (test_adaptive.AdaptiveTests.test_requires_online_mode_and_model_id) ... ok
+test_bad_action_rejected_before_physics (test_audit_v201.AuditTests.test_bad_action_rejected_before_physics) ... ok
+test_graph_mean_can_hide_object_regression (test_audit_v201.AuditTests.test_graph_mean_can_hide_object_regression) ... ok
+test_graph_omitted_terminal_risk_visible (test_audit_v201.AuditTests.test_graph_omitted_terminal_risk_visible) ... ok
+test_nonfinite_physics_stops_placement_path (test_audit_v201.AuditTests.test_nonfinite_physics_stops_placement_path) ... ok
+test_physical_preflight_requires_dependency_and_weight (test_audit_v201.AuditTests.test_physical_preflight_requires_dependency_and_weight) ... ok
+test_valid_physics_uses_all_substeps (test_audit_v201.AuditTests.test_valid_physics_uses_all_substeps) ... ok
+test_collect_compare_mock (test_continual.ContinualTests.test_collect_compare_mock) ... ok
+test_drop_lost_observation (test_continual.ContinualTests.test_drop_lost_observation) ... ok
+test_gate (test_continual.ContinualTests.test_gate) ... ok
+test_merge_disjoint_episodes (test_continual.ContinualTests.test_merge_disjoint_episodes) ... ok
+test_new_provenance (test_continual.ContinualTests.test_new_provenance) ... ok
+test_priority (test_continual.ContinualTests.test_priority) ... ok
+test_roundtrip_and_overlap (test_continual.ContinualTests.test_roundtrip_and_overlap) ... ok
+test_action (test_core.Core.test_action) ... ok
+test_model_and_cem (test_core.Core.test_model_and_cem) ... ok
+test_phase (test_core.Core.test_phase) ... ok
+test_training_roundtrip_synthetic (test_core.Core.test_training_roundtrip_synthetic) ... ok
+test_windows (test_core.Core.test_windows) ... ok
+test_xml_wellformed (test_core.Core.test_xml_wellformed) ... ok
+test_randomized_parameters (test_core.Physics.test_randomized_parameters) ... skipped 'MuJoCo unavailable; physics not verified'
+test_reset_and_step (test_core.Physics.test_reset_and_step) ... skipped 'MuJoCo unavailable; physics not verified'
+test_scripted_both (test_core.Physics.test_scripted_both) ... skipped 'MuJoCo unavailable; physics not verified'
+test_each_auto_trial_starts_from_the_same_reference_database (test_evaluation.MemoryEvaluationTests.test_each_auto_trial_starts_from_the_same_reference_database) ... ok
+test_checkpoint_requires_prediction_gain_and_no_control_regression (test_evolution.EvolutionTests.test_checkpoint_requires_prediction_gain_and_no_control_regression) ... ok
+test_hard_data_discards_lost_observations_and_stops_rollouts_at_retries (test_evolution.EvolutionTests.test_hard_data_discards_lost_observations_and_stops_rollouts_at_retries) ... ok
+test_blocked_no_partial_plan (test_hierarchy.HierarchyTests.test_blocked_no_partial_plan) ... ok
+test_budget (test_hierarchy.HierarchyTests.test_budget) ... ok
+test_complete_plan (test_hierarchy.HierarchyTests.test_complete_plan) ... ok
+test_empirical_fit (test_hierarchy.HierarchyTests.test_empirical_fit) ... ok
+test_goal_final_verification (test_hierarchy.HierarchyTests.test_goal_final_verification) ... ok
+test_goal_grammar (test_hierarchy.HierarchyTests.test_goal_grammar) ... ok
+test_integrated_execution (test_hierarchy.HierarchyTests.test_integrated_execution) ... ok
+test_replan_skips_satisfied (test_hierarchy.HierarchyTests.test_replan_skips_satisfied) ... ok
+test_terminal_grasp (test_hierarchy.HierarchyTests.test_terminal_grasp) ... ok
+test_requires_similar_geometry_and_physical_belief (test_identify.ObservationMatchTests.test_requires_similar_geometry_and_physical_belief) ... ok
+test_fixed_nominal_mode_does_not_use_scene_parameters (test_identify.OnlineIdentificationTests.test_fixed_nominal_mode_does_not_use_scene_parameters) ... skipped 'MuJoCo unavailable'
+test_mission_carries_visual_estimates_to_the_next_skill (test_identify.OnlineIdentificationTests.test_mission_carries_visual_estimates_to_the_next_skill) ... skipped 'MuJoCo unavailable'
+test_no_contact_keeps_the_nominal_prior_and_hides_truth (test_identify.OnlineIdentificationTests.test_no_contact_keeps_the_nominal_prior_and_hides_truth) ... skipped 'MuJoCo unavailable'
+test_online_memory_requires_evidence_in_the_current_scene (test_identify.OnlineIdentificationTests.test_online_memory_requires_evidence_in_the_current_scene) ... skipped 'MuJoCo unavailable'
+test_ollama_tool_result_must_match_the_skill_registry (test_mission.LanguageTests.test_ollama_tool_result_must_match_the_skill_registry) ... ok
+test_ollama_tool_validation_and_structured_output (test_mission.LanguageTests.test_ollama_tool_validation_and_structured_output) ... ok
+test_ordered_chinese_and_english_tasks (test_mission.LanguageTests.test_ordered_chinese_and_english_tasks) ... ok
+test_unsupported_instruction_and_order_are_rejected (test_mission.LanguageTests.test_unsupported_instruction_and_order_are_rejected) ... ok
+test_excess_error_replans_and_memory_guides_a_later_mission (test_mission.MissionTests.test_excess_error_replans_and_memory_guides_a_later_mission) ... skipped 'MuJoCo unavailable'
+test_failed_push_does_not_start_grasp (test_mission.MissionTests.test_failed_push_does_not_start_grasp) ... skipped 'MuJoCo unavailable'
+test_grasp_starts_from_the_completed_push_state (test_mission.MissionTests.test_grasp_starts_from_the_completed_push_state) ... skipped 'MuJoCo unavailable'
+test_lift_retains_contact_in_a_low_friction_scene (test_mission.MissionTests.test_lift_retains_contact_in_a_low_friction_scene) ... skipped 'MuJoCo unavailable'
+test_guarded_mpc_completes_pushes_without_extra_contact (test_multi.MultiPhysicsTests.test_guarded_mpc_completes_pushes_without_extra_contact) ... skipped 'MuJoCo unavailable'
+test_guarded_target_switch_completes_mission (test_multi.MultiPhysicsTests.test_guarded_target_switch_completes_mission) ... skipped 'MuJoCo unavailable'
+test_randomization_and_blocked_layout (test_multi.MultiPhysicsTests.test_randomization_and_blocked_layout) ... skipped 'MuJoCo unavailable'
+test_reset_switch_and_step (test_multi.MultiPhysicsTests.test_reset_switch_and_step) ... skipped 'MuJoCo unavailable'
+test_rgbd_two_objects (test_multi.MultiPhysicsTests.test_rgbd_two_objects) ... skipped 'MuJoCo unavailable'
+test_blocked_preflight (test_multi.SceneTests.test_blocked_preflight) ... ok
+test_color_backprojection (test_multi.SceneTests.test_color_backprojection) ... ok
+test_guard_lift_and_refusal (test_multi.SceneTests.test_guard_lift_and_refusal) ... ok
+test_mission_uses_selected_target_and_stops (test_multi.SceneTests.test_mission_uses_selected_target_and_stops) ... ok
+test_parse (test_multi.SceneTests.test_parse) ... ok
+test_relations (test_multi.SceneTests.test_relations) ... ok
+test_segment_and_corridor (test_multi.SceneTests.test_segment_and_corridor) ... ok
+test_xml (test_multi.SceneTests.test_xml) ... ok
+test_context_changes_predictions_and_isolation (test_temporal.TemporalTests.test_context_changes_predictions_and_isolation) ... ok
+test_discontinuity_with_contiguous_step (test_temporal.TemporalTests.test_discontinuity_with_contiguous_step) ... ok
+test_fit_roundtrip_and_frozen_base (test_temporal.TemporalTests.test_fit_roundtrip_and_frozen_base) ... epoch 1: validation mean position RMSE 463.936 mm
+ok
+test_legacy_evolution_warm_start (test_temporal.TemporalTests.test_legacy_evolution_warm_start) ... ok
+test_prefix_and_rollout_boundaries (test_temporal.TemporalTests.test_prefix_and_rollout_boundaries) ... ok
+test_real_attempt_context_reset_mock (test_temporal.TemporalTests.test_real_attempt_context_reset_mock) ... ok
+test_zero_residual_matches_base (test_temporal.TemporalTests.test_zero_residual_matches_base) ... ok
+test_context_skill (test_v2.V2Tests.test_context_skill) ... ok
+test_curriculum_coverage (test_v2.V2Tests.test_curriculum_coverage) ... ok
+test_graph_extract_and_macro (test_v2.V2Tests.test_graph_extract_and_macro) ... ok
+test_graph_fit (test_v2.V2Tests.test_graph_fit) ... ok
+test_graph_forward_gradient (test_v2.V2Tests.test_graph_forward_gradient) ... ok
+test_guard_unchanged (test_v2.V2Tests.test_guard_unchanged) ... ok
+test_roles (test_v2.V2Tests.test_roles) ... ok
+test_rssm_checkpoint (test_v2.V2Tests.test_rssm_checkpoint) ... ok
+test_rssm_prior_no_future (test_v2.V2Tests.test_rssm_prior_no_future) ... ok
+test_rssm_shapes_gradient (test_v2.V2Tests.test_rssm_shapes_gradient) ... ok
+test_back_projection_uses_color_and_metric_depth (test_vision.ProjectionTests.test_back_projection_uses_color_and_metric_depth) ... ok
+test_old_checkpoint_keeps_state_observation (test_vision.ProjectionTests.test_old_checkpoint_keeps_state_observation) ... ok
+test_initial_rgbd_position_and_visual_feedback (test_vision.VisionTests.test_initial_rgbd_position_and_visual_feedback) ... skipped 'MuJoCo unavailable'
+test_invisible_cube_cannot_fall_back_to_simulator_position (test_vision.VisionTests.test_invisible_cube_cannot_fall_back_to_simulator_position) ... skipped 'MuJoCo unavailable'
+test_rgbd_checkpoint_preserves_observation_contract (test_vision.VisionTests.test_rgbd_checkpoint_preserves_observation_contract) ... skipped 'MuJoCo unavailable'
+test_visual_recovery_keeps_the_camera_and_preserves_the_scene (test_vision.VisionTests.test_visual_recovery_keeps_the_camera_and_preserves_the_scene) ... skipped 'MuJoCo unavailable'
+test_one_scene_pushes_stacks_and_sorts (test_workcell.WorkcellTests.test_one_scene_pushes_stacks_and_sorts) ... skipped 'MuJoCo unavailable'
+
+----------------------------------------------------------------------
+Ran 92 tests in 1.156s
+
+OK (skipped=21)

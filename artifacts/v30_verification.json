@@ -1,0 +1,39 @@
+{
+  "version": "3.0.0-rc1",
+  "base_archive_sha256": "6439bf708b3b469063dc783351d8d78f51e4966a09003df7fb8fbc12e7379c14",
+  "historical_weight_files_unchanged": 15,
+  "core_tests": {
+    "total": 109,
+    "passed": 87,
+    "skipped": 22,
+    "failed": 0
+  },
+  "additional_independent_tests": {
+    "passed": 27,
+    "subtests_passed": 2
+  },
+  "full_pytest_collection_blocked": true,
+  "missing_dependencies": [
+    "mujoco",
+    "langgraph"
+  ],
+  "new_physics_verified": false,
+  "windows_verified": false,
+  "browser_verified": false,
+  "new_models_trained_cpu": [
+    "graph",
+    "rssm",
+    "jepa"
+  ],
+  "physical_acceptance_passed": false,
+  "research_control_authorized": false,
+  "limitations": [
+    "controlled goal grammar; four registered composite skills",
+    "graph model trained on old cube scene; fruit generalization untested",
+    "risk positives absent in historical data",
+    "fusion experimental only",
+    "dual articulated reach only; no manipulation",
+    "feature latent model not raw vision",
+    "manual registration; no automatic activation"
+  ]
+}

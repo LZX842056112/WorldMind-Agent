@@ -1,120 +1,147 @@
-# WorldMind-Agent
+# KineWeave · 具身智能与世界模型研发平台
 
-## 整合工作台
+**V3.0.0-RC1 | CPU-only | MuJoCo | Research candidate**
 
-WorldMind Studio 在同一条 MuJoCo 轨迹上推移橙色积木、堆叠绿色积木，再把苹果和李子放入各自的箱子。积木推移和抓取使用 WorldMind 的 RGB-D 观测和 GRU 控制。水果使用 ChromaPick 的分类、夹持和落箱逻辑。浏览器工作台、任务队列和运行记录来自 Motus Agent Studio。
+KineWeave（原 WorldMind-Agent）将虚拟机器人、世界模型、任务规划、技能执行、经验学习和可视化工作台集成到同一研发工程。项目不需要实体机器人、独立 GPU 或外部 LLM API。既有 `worldmind` Python 命名空间、CLI、模型权重和历史实验保持兼容。
 
-在项目根目录运行以下命令。前端构建需要 Node.js 22.12 或更高版本。Python 环境需要安装 PyTorch 和 `requirements.txt` 中的依赖。混合场景的夹持约束需要 MuJoCo 3.2.3 或更高的 3.x 版本。[MuJoCo 版本说明](https://mujoco.readthedocs.io/en/3.2.3/changelog.html)
+本版本以 V2.0.1 为基线。新功能已经过离线软件验证，但未完成新的 MuJoCo 物理验收。请勿将 RC1 视为全部研发目标已经实现或经过验证的正式版。
+
+## 1. 功能入口
+
+| 模块 | 入口 | 当前范围 |
+|---|---|---|
+| KineWeave Studio | `worldmind.studio.main:app` | Web 工作台、任务队列、实时记录、真实混合工作站及明确标注的 Mock 任务 |
+| 混合工作站 | `python -m worldmind.workcell` | 保留原固定序列：积木推动、堆叠和水果分拣 |
+| 目标驱动工作站 | `python -m worldmind.nextgen run` | 根据四种受控目标搜索技能顺序，逐技能验证和重新规划 |
+| 图世界模型 | `worldmind.nextgen.models.GraphModel` | 可变节点、掩码消息传递、多步位置预测 |
+| 概率世界模型 | `worldmind.nextgen.models.FullRSSM` | 29 维状态预测，先验/后验、采样及概率区间诊断 |
+| 融合控制实验 | `--experimental-fusion` | GRU 基线 CEM 加图预测非目标漂移与 RSSM/GNN 分歧；仅仿真实验显式启用 |
+| 主动探索 | `collect-active` | 按失败、覆盖与模型分歧调度旧多物体场景 |
+| 数据与训练 | `collect-workcell`, `train`, `baseline` | 独立种子采集、训练、验证与报告 |
+| 模型登记 | `registry` | 文件哈希、候选登记、回退到原 GRU；不允许自动部署 |
+| 双关节臂研究 | `dual-reach` | 独立双臂 3+3 关节的末端到达基准；不是抓取或交接 |
+| 特征潜空间模型 | `FeatureJEPA` | 结构化 RGB-D 状态特征预测，EMA 目标编码器与位置探针；不是原始视频 JEPA |
+| ChromaPick | `python -m worldmind.chroma.main` | 保留原独立水果分拣和布局看板 |
+
+## 2. Windows 安装
+
+在项目目录中打开 PowerShell。使用压缩包时，先把 `KineWeave-V3.0.zip` 解压到独立目录，再进入解压后的项目目录。
 
 ```powershell
 $python = '.\.venv\Scripts\python.exe'
-npm.cmd --prefix apps/web ci
-npm.cmd --prefix apps/web run build
-& $python -m uvicorn worldmind.studio.main:app --host 127.0.0.1 --port 8870
+& $python -m pip install -r requirements-dev.txt
+& $python -c "import torch,mujoco,langgraph; print(torch.__version__,mujoco.__version__,torch.cuda.is_available())"
 ```
 
-打开 [本机工作台](http://127.0.0.1:8870/)，运行默认任务「推移、堆叠和分拣」。工作台显示初始画面、动作阶段和物理报告。运行记录保存在 `local/studio`。目录中的双臂交接等演示使用原 Motus 模拟模型。RoboTwin 专家脚本位于 `scripts/robotwin_stack.py`。
-
-命令行可直接运行同一混合场景。完整的 ChromaPick 水果分拣也使用这个 Python 环境。第二条命令执行一轮分拣，并保存每个水果的结果。
-
-```powershell
-& $python -m worldmind.workcell --seed 42 --out local/workcell-seed42.json
-& $python -m worldmind.chroma.main --no-dashboard --no-record --seed 4
-```
-
-在 ChromaPick 命令中省略 `--no-dashboard` 即可打开布局编辑和实时分拣看板。浏览器地址为 [本机分拣看板](http://127.0.0.1:8765/)。
-
-## V2.0 科研候选版
-
-## 1. 交付范围
-
-基线为 V1.5 完整工程。保留 V1.3 GRU 模型、旧版 CLI、V1.4 场景图、V1.5 层次规划。新增代码均使用 CPU。无新第三方依赖。
-
-| 版本 | 实现 | 当前状态 |
-|---|---|---|
-| V1.6 | 四维场景特征、近邻技能代价学习、成功技能组合挖掘 | 软件测试通过；真实数据拟合待本地完成 |
-| V1.7 | Gaussian RSSM（GRU、先验、后验、重参数化、KL、先验展开损失） | 已用历史 RGB-D 数据训练；只预测位置与触桌风险 |
-| V1.8 | 四节点 GNN 消息传递，预测手部与双物体位置、接触风险 | 合成接口测试通过；真实多物体训练待本地完成 |
-| V1.9 | 8 类场景的主动采集调度，失败优先及覆盖奖励 | 软件测试通过；真仿真采集待本地完成 |
-| V2.0 | 统一采集、拟合、留出评估、配对物理验收和旁路预测 | 科研候选；不自动部署 |
-
-仅支持原有 Push、Grasp 和终端持有。技能组合挖掘不是发现新低层动作，未实现放置、释放、堆叠和绕障推物。宏技能仅记录，不直接执行。RSSM/GNN 不进入 MPC 控制路径，GNN 目前是单步位置模型，不预测完整动力学状态。主动采集依据任务结果，尚未使用模型不确定性闭环选择场景。V2.0 为开发里程碑，不代表完整自演化系统已验收。
-
-## 2. Windows 快速启动
-
-将 ZIP 下载至 `D:\Projects\3d`。不要覆盖原项目。
-
-```powershell
-Set-Location 'D:\Projects\3d'
-Expand-Archive '.\WorldMind-Agent-V2.0.zip' -DestinationPath '.'
-Set-Location '.\WorldMind-Agent-V2.0'
-$python = '..\WorldMind-Agent\.venv\Scripts\python.exe'
-& $python -c "import torch,mujoco; print(torch.__version__,mujoco.__version__)"
-& $python -m unittest discover -s tests -v
-```
-
-如果原环境不在该路径，请修改 `$python`。创建新环境的命令：
+如需创建虚拟环境，使用 64 位 Python 3.12。
 
 ```powershell
 py -3.12 -m venv .venv
 $python = '.\.venv\Scripts\python.exe'
 & $python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-& $python -m pip install -r requirements.txt
+& $python -m pip install -r requirements-dev.txt
 ```
 
-无窗口物理计算不需要 GPU；RGB-D 相机仍需要兼容的 OpenGL 驱动。如果视窗失败，删除 `--view`；如果离屏渲染失败，检查显卡驱动和 MuJoCo 渲染配置。不要用真值位置绕过 RGB-D 错误。
+物理仿真可使用 CPU。RGB-D 观测仍需要兼容的 OpenGL 渲染环境。图形驱动异常时，应解决渲染问题，不要用仿真真值替代 RGB-D 观测后声称完成视觉验证。
 
-## 3. 统一验收（以后执行）
+## 3. 运行
+
+### 3.1 Studio 工作台
+
+使用 Node.js 22.12 或更高版本构建前端，再启动工作台。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\validate_all.ps1 -Python $python
+npm.cmd --prefix apps/web ci
+npm.cmd --prefix apps/web run build
+& $python -m uvicorn worldmind.studio.main:app --host 127.0.0.1 --port 8870
 ```
 
-脚本创建独立结果目录 `local/v20/validation-*`。依次检查依赖、运行全部测试、运行 V1.4 和 V1.5 物理验收、采集训练和验证数据、拟合 GNN 与技能统计、采集独立留出数据、执行旁路评估、运行 V2.0 基线与上下文策略配对验收。默认训练 24、验证 8、留出 16 个任务，V2.0 配对物理验收 32 个任务。使用 `-Episodes 10 -TrainEpisodes 80 -ValidationEpisodes 24 -HoldoutEpisodes 40` 扩大实验。重复执行固定种子只是复现，不是新的独立实验。任何数据采集/训练异常终止脚本；物理门槛退出码 2 被记录并继续运行其他阶段。`summary.json` 中通过不等于 RSSM/GNN 获得控制权限。当前脚本未在 Windows PowerShell 执行过。
+打开 http://127.0.0.1:8870/ 。默认固定混合工作站保留。也可在指令输入框输入：
 
-## 4. 分步运行
+```text
+goal: at orange; stack green orange; sort apple; sort plum
+```
+
+中文指令可用 `目标：到达橙色；堆叠绿色到橙色；分拣苹果；分拣李子`。可以只输入其中部分目标。Studio API 使用 `/api/v1/runs`。`goal:` 和 `目标：` 前缀触发目标执行器。无前缀的既有指令通过任务目录匹配。
+
+### 3.2 命令行
 
 ```powershell
-& $python -m worldmind.v2 run 'at orange; at green; hold green' --rssm artifacts/v17_rssm.pt --out local/v20/mission.json --view
+& $python -m worldmind.workcell --seed 42 --out local/v30/legacy.json
+& $python -m worldmind.nextgen run 'goal: at orange; stack green orange; sort apple; sort plum' --seed 42 --out local/v30/mission.json
+& $python -m worldmind.nextgen run 'goal: sort apple; sort plum' --seed 43 --out local/v30/sort.json
 ```
 
-RSSM 指标在任务结束后计算，不修改动作。该命令不需要 GNN 权重。
+研究候选融合控制（显式选项；未验收；仅仿真）：
 
 ```powershell
-& $python -m worldmind.v2 collect --role train --seed 500000 --episodes 24 --out local/v20/train.json
-& $python -m worldmind.v2 collect --role val --seed 600000 --episodes 8 --out local/v20/val.json
-& $python -m worldmind.v2 fit --train local/v20/train.json --val local/v20/val.json --out local/v20/candidate
-& $python -m worldmind.v2 collect --role holdout --seed 700000 --episodes 16 --out local/v20/holdout.json
-& $python -m worldmind.v2 evaluate --train local/v20/train.json --val local/v20/val.json --holdout local/v20/holdout.json --candidate local/v20/candidate --rssm-path artifacts/v17_rssm.pt --out local/v20/shadow.json
-& $python -m worldmind.v2 verify --skill-path local/v20/candidate/skills.json --seed 800000 --episodes 2 --out local/v20/acceptance.json
+& $python -m worldmind.nextgen run 'goal: at orange; stack green orange' --experimental-fusion artifacts/v30_candidates --seed 1200000 --out local/v30/fusion.json
 ```
 
-检查 `acceptance.json` 的 `all_gates_passed` 和 `shadow.json` 的 `persistence_nonregression`。如果不通过，不启用候选技能模型。通过后可手动使用：
+默认仍使用既有 GRU、规则放置、几何守卫与实际接触检查。融合模型不使用未经校准的风险 logit。水果使用已知仿真属性分类与 weld 辅助夹持。高层目标核验使用仿真真值，并记录来源。独立的 `Place/Release` 通用技能及任意堆叠关系尚未注册；只封装实际已有的复合技能。双臂 Mock 仍不是物理双臂。
+
+## 4. 统一验收
+
+无需逐个版本验收。详细流程见 [统一验收](docs/VALIDATION.md)。
 
 ```powershell
-& $python -m worldmind.v2 run 'at orange; at green; hold green' --skill-path local/v20/candidate/skills.json --graph local/v20/candidate/graph.pt --rssm artifacts/v17_rssm.pt --out local/v20/candidate_mission.json
+& $python scripts/validate_v30.py
 ```
 
-回退：删除 `--skill-path`，原 GRU 与几何技能模型保持不变。RSSM 和 GNN 参数始终仅用于任务后预测评估。所有新命令拒绝覆盖已存在的输出。
+脚本在 `local/v30/acceptance-<时间戳>` 生成独立报告和日志。默认运行旧核心与新增模块测试、旧工作站、关节双臂到达、主动采集、混合场景训练/验证/留出采集、候选训练、基线比较、登记、配对控制及风险压力诊断。
 
-## 5. RSSM 历史训练与复现
+先仅执行离线检查（不需要 MuJoCo）：
 
 ```powershell
-& $python -m worldmind.v2 rssm-train --epochs 10 --out local/v20/rssm.pt --report local/v20/rssm.json
-$env:PYTHONPATH = '.'
-& $python scripts/compare_historical.py --out local/v20/historical_comparison.json
+& $python scripts/validate_v30.py --offline
 ```
 
-比较脚本使用交付的模型，不使用上一步重新训练的权重。原始训练/验证/测试划分 42/9/9 回合。300 个历史测试窗口四步 RMSE：RSSM 50.54 mm，GRU 42.78 mm，位置保持基线 87.05 mm。RSSM 起始只用当前观测，GRU 有历史 burn-in，训练数据不同，不是严格参数匹配消融。RSSM 概率离散程度未校准；历史结果不代表独立泛化。相关报告位于 `artifacts/v17_rssm.json` 与 `artifacts/v20_prediction_comparison.json`。
+浏览器验收：先在另一个 PowerShell 启动 Studio，安装 Playwright Chromium（如未安装），然后增加 `--browser`：
 
-## 6. 数据与控制契约
+```powershell
+npm.cmd --prefix apps/web exec -- playwright install chromium
+& $python scripts/validate_v30.py --browser
+```
 
-- RSSM：输入 29 维状态与 4 维动作；确定性隐状态 48，随机潜变量 16；输出 3 维物体位置和触桌 logit。训练后验可用下一观测，预测展开仅用先验。历史测试不用于梯度更新或最优 epoch 选择。
-- GNN：节点顺序 hand、orange、green、obstacle。节点输入包含位置、节点 ID、动作、目标标记。完全有向图去除自环；消息包含相对位置；障碍物位置固定。输出四节点位置及接触风险 logit。训练与验证按场景种子隔离；留出数据只用于评价。
-- 上下文技能：按手到物体、物体到目标、物体到另一物体及障碍物距离检索，至少 3 个不同种子的邻居。无足够证据退回 V1.5 的几何代价。成功组合至少出现在 3 个不同种子。零步拒绝没有可用技能轨迹，不参与技能拟合。
-- 主动课程：优先未访问场景，其次平滑失败比例加覆盖奖励。阻塞完整目标的零步安全拒绝计为正确。验证与留出采用固定循环，不根据结果选样。
-- 候选验收：训练、验证、留出、最终物理测试使用不同种子范围（500000、600000、700000、800000 段）。检查模型哈希与训练/验证数据哈希。不是加密签名或防恶意篡改机制。固定种子和门槛是初始研究设计。
+脚本不会自动部署新模型。`physical_acceptance_passed`、`all_gates_passed` 与 `research_control_authorized` 是不同状态。退出码 2 表示有验收门槛未满足，不等于程序崩溃。查看 `summary.json` 及各阶段日志定位问题。
 
-## 7. 已验证与未验证
+## 5. 实际离线研究结果
 
-Linux CPU 环境已运行 83 项测试，65 项通过，18 项因 MuJoCo 缺失而跳过，无失败。新增 10 项均通过，GNN 拟合测试使用合成数据仅验证软件。RSSM 完成真实历史数据 CPU 训练。V1.4–V2.0 新物理实验、GNN 实际训练、技能拟合、Windows 脚本均待本地验证。未生成虚假物理成绩或 GNN 权重。V1.3 权重保持不变。
+交付的三个候选模型使用上传工程中 V2.0 历史真实仿真数据训练 18 轮。训练/验证/留出任务分别为 24/8/16，四步窗口分别为 326/110/214。所有角色场景种子不重叠。该留出集此前用于研发诊断，不能视为全新的独立实验。
+
+| 预测对象 | 四步 RMSE | 同窗口位置保持基线 |
+|---|---:|---:|
+| GNN 橙色积木 | 31.01 mm | 54.74 mm |
+| GNN 绿色积木 | 62.96 mm | 100.78 mm |
+| RSSM 当前操作物体 | 31.19 mm | 114.69 mm |
+| 特征 JEPA 当前操作物体 | 30.14 mm | 114.69 mm |
+| GRU 当前操作物体（冷启动） | 40.04 mm | 114.69 mm |
+
+RSSM 四步位置区间经验覆盖率约 86.9%，目标为 90%。训练、验证、留出轨迹的接触风险正样本均为零。没有足够数据证明风险预测可用。JEPA 模型的一步预测仍劣于位置保持基线。三种候选模型均未完成新物理控制验收。上述数据不是控制成功率，且模型训练样本及历史上下文不完全匹配，不能解释为严格架构优劣比较。
+
+本次 Linux CPU 核心回归 109 项：87 通过，22 因缺少 MuJoCo 跳过；新增离线测试 16 项全部通过，另有新增双臂物理契约测试跳过。Studio/ChromaPick 独立测试 27 项通过（另有 2 个子测试）。完整 pytest 收集因缺少 MuJoCo/LangGraph 仍有错误；Windows、浏览器及新物理任务尚未验证。
+
+## 6. 文档及目录
+
+- [架构与接口](docs/ARCHITECTURE.md)
+- [统一验收及复现](docs/VALIDATION.md)
+- [数据协议与来源](docs/DATA_PROTOCOL.md)
+- [版本变更](docs/CHANGELOG.md)
+- [后续研发路线](docs/ROADMAP.md)
+- [旧版审查与文档归档](docs/history/)
+
+```text
+KineWeave/
+  worldmind/nextgen/       # 新研发模块与统一命令行
+  worldmind/studio/        # 原 Web 后端
+  worldmind/chroma/        # 原水果分拣
+  worldmind/assets/        # MJCF 与新双关节臂模型
+  apps/web/                # React / TypeScript 与预构建文件
+  artifacts/               # 历史权重、新候选权重、测试与实验记录
+  local/                   # 保留的历史数据和本地实验目录
+  scripts/validate_v30.py  # 统一验收
+  tests/test_nextgen.py    # 新增测试
+  docs/                    # 新说明及旧文档归档
+```
+
+项目名称为本次选定的研发名称，未进行商标或域名可用性审查。原 Python 包名、API 路径及模型文件标识保留是有意的兼容设计。第三方许可证及已有资产来源说明保持原样。

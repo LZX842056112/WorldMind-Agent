@@ -1,0 +1,280 @@
+tests/test_adaptive.py::AdaptiveTests::test_cold_start_and_invalid_context
+tests/test_adaptive.py::AdaptiveTests::test_duplicate_eval_seeds_rejected
+tests/test_adaptive.py::AdaptiveTests::test_duplicates_current_seed_and_incompatible_history
+tests/test_adaptive.py::AdaptiveTests::test_four_policy_evaluation_uses_frozen_reference
+tests/test_adaptive.py::AdaptiveTests::test_missing_recovery_counts_against_selection
+tests/test_adaptive.py::AdaptiveTests::test_mocked_mission_reverses_failed_adaptive_choice
+tests/test_adaptive.py::AdaptiveTests::test_positive_support_and_success_counterevidence
+tests/test_adaptive.py::AdaptiveTests::test_requires_online_mode_and_model_id
+tests/test_audit_v201.py::AuditTests::test_bad_action_rejected_before_physics
+tests/test_audit_v201.py::AuditTests::test_graph_mean_can_hide_object_regression
+tests/test_audit_v201.py::AuditTests::test_graph_omitted_terminal_risk_visible
+tests/test_audit_v201.py::AuditTests::test_nonfinite_physics_stops_placement_path
+tests/test_audit_v201.py::AuditTests::test_physical_preflight_requires_dependency_and_weight
+tests/test_audit_v201.py::AuditTests::test_valid_physics_uses_all_substeps
+tests/test_continual.py::ContinualTests::test_collect_compare_mock
+tests/test_continual.py::ContinualTests::test_drop_lost_observation
+tests/test_continual.py::ContinualTests::test_gate
+tests/test_continual.py::ContinualTests::test_merge_disjoint_episodes
+tests/test_continual.py::ContinualTests::test_new_provenance
+tests/test_continual.py::ContinualTests::test_priority
+tests/test_continual.py::ContinualTests::test_roundtrip_and_overlap
+tests/test_core.py::Core::test_action
+tests/test_core.py::Core::test_model_and_cem
+tests/test_core.py::Core::test_phase
+tests/test_core.py::Core::test_training_roundtrip_synthetic
+tests/test_core.py::Core::test_windows
+tests/test_core.py::Core::test_xml_wellformed
+tests/test_core.py::Physics::test_randomized_parameters
+tests/test_core.py::Physics::test_reset_and_step
+tests/test_core.py::Physics::test_scripted_both
+tests/test_evaluation.py::MemoryEvaluationTests::test_each_auto_trial_starts_from_the_same_reference_database
+tests/test_evolution.py::EvolutionTests::test_checkpoint_requires_prediction_gain_and_no_control_regression
+tests/test_evolution.py::EvolutionTests::test_hard_data_discards_lost_observations_and_stops_rollouts_at_retries
+tests/test_hierarchy.py::HierarchyTests::test_blocked_no_partial_plan
+tests/test_hierarchy.py::HierarchyTests::test_budget
+tests/test_hierarchy.py::HierarchyTests::test_complete_plan
+tests/test_hierarchy.py::HierarchyTests::test_empirical_fit
+tests/test_hierarchy.py::HierarchyTests::test_goal_final_verification
+tests/test_hierarchy.py::HierarchyTests::test_goal_grammar
+tests/test_hierarchy.py::HierarchyTests::test_integrated_execution
+tests/test_hierarchy.py::HierarchyTests::test_replan_skips_satisfied
+tests/test_hierarchy.py::HierarchyTests::test_terminal_grasp
+tests/test_identify.py::ObservationMatchTests::test_requires_similar_geometry_and_physical_belief
+tests/test_identify.py::OnlineIdentificationTests::test_fixed_nominal_mode_does_not_use_scene_parameters
+tests/test_identify.py::OnlineIdentificationTests::test_mission_carries_visual_estimates_to_the_next_skill
+tests/test_identify.py::OnlineIdentificationTests::test_no_contact_keeps_the_nominal_prior_and_hides_truth
+tests/test_identify.py::OnlineIdentificationTests::test_online_memory_requires_evidence_in_the_current_scene
+tests/test_mission.py::LanguageTests::test_ollama_tool_result_must_match_the_skill_registry
+tests/test_mission.py::LanguageTests::test_ollama_tool_validation_and_structured_output
+tests/test_mission.py::LanguageTests::test_ordered_chinese_and_english_tasks
+tests/test_mission.py::LanguageTests::test_unsupported_instruction_and_order_are_rejected
+tests/test_mission.py::MissionTests::test_excess_error_replans_and_memory_guides_a_later_mission
+tests/test_mission.py::MissionTests::test_failed_push_does_not_start_grasp
+tests/test_mission.py::MissionTests::test_grasp_starts_from_the_completed_push_state
+tests/test_mission.py::MissionTests::test_lift_retains_contact_in_a_low_friction_scene
+tests/test_multi.py::SceneTests::test_blocked_preflight
+tests/test_multi.py::SceneTests::test_color_backprojection
+tests/test_multi.py::SceneTests::test_guard_lift_and_refusal
+tests/test_multi.py::SceneTests::test_mission_uses_selected_target_and_stops
+tests/test_multi.py::SceneTests::test_parse
+tests/test_multi.py::SceneTests::test_relations
+tests/test_multi.py::SceneTests::test_segment_and_corridor
+tests/test_multi.py::SceneTests::test_xml
+tests/test_multi.py::MultiPhysicsTests::test_guarded_mpc_completes_pushes_without_extra_contact
+tests/test_multi.py::MultiPhysicsTests::test_guarded_target_switch_completes_mission
+tests/test_multi.py::MultiPhysicsTests::test_randomization_and_blocked_layout
+tests/test_multi.py::MultiPhysicsTests::test_reset_switch_and_step
+tests/test_multi.py::MultiPhysicsTests::test_rgbd_two_objects
+tests/test_nextgen.py::TestNextgen::test_cem_cost_hook
+tests/test_nextgen.py::TestNextgen::test_closed_loop_replan_and_close
+tests/test_nextgen.py::TestNextgen::test_curriculum
+tests/test_nextgen.py::TestNextgen::test_disjoint
+tests/test_nextgen.py::TestNextgen::test_dual_xml
+tests/test_nextgen.py::TestNextgen::test_evaluation_risk_abstention
+tests/test_nextgen.py::TestNextgen::test_fusion_scoring
+tests/test_nextgen.py::TestNextgen::test_jepa_ema
+tests/test_nextgen.py::TestNextgen::test_no_false_success
+tests/test_nextgen.py::TestNextgen::test_node_permutation
+tests/test_nextgen.py::TestNextgen::test_parse
+tests/test_nextgen.py::TestNextgen::test_plan
+tests/test_nextgen.py::TestNextgen::test_registry
+tests/test_nextgen.py::TestNextgen::test_rssm_prior_and_static
+tests/test_nextgen.py::TestNextgen::test_variable_graph
+tests/test_nextgen.py::TestNextgen::test_wilson
+tests/test_temporal.py::TemporalTests::test_context_changes_predictions_and_isolation
+tests/test_temporal.py::TemporalTests::test_discontinuity_with_contiguous_step
+tests/test_temporal.py::TemporalTests::test_fit_roundtrip_and_frozen_base
+tests/test_temporal.py::TemporalTests::test_legacy_evolution_warm_start
+tests/test_temporal.py::TemporalTests::test_prefix_and_rollout_boundaries
+tests/test_temporal.py::TemporalTests::test_real_attempt_context_reset_mock
+tests/test_temporal.py::TemporalTests::test_zero_residual_matches_base
+tests/test_v2.py::V2Tests::test_context_skill
+tests/test_v2.py::V2Tests::test_curriculum_coverage
+tests/test_v2.py::V2Tests::test_graph_extract_and_macro
+tests/test_v2.py::V2Tests::test_graph_fit
+tests/test_v2.py::V2Tests::test_graph_forward_gradient
+tests/test_v2.py::V2Tests::test_guard_unchanged
+tests/test_v2.py::V2Tests::test_roles
+tests/test_v2.py::V2Tests::test_rssm_checkpoint
+tests/test_v2.py::V2Tests::test_rssm_prior_no_future
+tests/test_v2.py::V2Tests::test_rssm_shapes_gradient
+tests/test_vision.py::ProjectionTests::test_back_projection_uses_color_and_metric_depth
+tests/test_vision.py::ProjectionTests::test_old_checkpoint_keeps_state_observation
+tests/test_vision.py::VisionTests::test_initial_rgbd_position_and_visual_feedback
+tests/test_vision.py::VisionTests::test_invisible_cube_cannot_fall_back_to_simulator_position
+tests/test_vision.py::VisionTests::test_rgbd_checkpoint_preserves_observation_contract
+tests/test_vision.py::VisionTests::test_visual_recovery_keeps_the_camera_and_preserves_the_scene
+tests/test_workcell.py::WorkcellTests::test_one_scene_pushes_stacks_and_sorts
+worldmind/studio/tests/test_robotwin_stack.py::test_baseline_requires_the_official_goal_and_a_successful_plan[True-True-True]
+worldmind/studio/tests/test_robotwin_stack.py::test_baseline_requires_the_official_goal_and_a_successful_plan[True-False-False]
+worldmind/studio/tests/test_robotwin_stack.py::test_baseline_requires_the_official_goal_and_a_successful_plan[False-True-False]
+worldmind/studio/tests/test_robotwin_stack.py::test_stack_profile_requires_the_robot_description
+worldmind/studio/tests/test_runs.py::test_catalog_provides_a_camera_preview
+worldmind/studio/tests/test_runs.py::test_each_task_reaches_its_scene_goal[\u5c06\u7ea2\u8272\u79ef\u6728\u653e\u5230\u84dd\u8272\u79ef\u6728\u4e0a\u3002\u5982\u679c\u4efb\u52a1\u5931\u8d25\uff0c\u68c0\u67e5\u73af\u5883\u5e76\u91cd\u65b0\u6267\u884c\u4efb\u52a1\u3002-stack_blocks_two-1]
+worldmind/studio/tests/test_runs.py::test_each_task_reaches_its_scene_goal[Stack three blocks.-stack_blocks_three-2]
+worldmind/studio/tests/test_runs.py::test_each_task_reaches_its_scene_goal[\u5c06\u7269\u4f53\u653e\u5165\u7bee\u5b50-place_object_basket-1]
+worldmind/studio/tests/test_runs.py::test_each_task_reaches_its_scene_goal[\u4f7f\u7528\u53cc\u81c2\u4ea4\u63a5\u79ef\u6728-handover_block-1]
+worldmind/studio/tests/test_runs.py::test_each_task_reaches_its_scene_goal[Place both shoes in the shoebox-place_dual_shoes-2]
+worldmind/studio/tests/test_runs.py::test_each_task_reaches_its_scene_goal[\u6309\u538b\u8ba2\u4e66\u673a-press_stapler-1]
+worldmind/studio/tests/test_runs.py::test_websocket_replays_only_events_after_the_cursor
+worldmind/studio/tests/test_runs.py::test_unknown_instruction_finishes_before_loading_a_scene
+worldmind/studio/tests/test_runs.py::test_action_horizon_and_provider_are_validated_at_submission
+worldmind/studio/tests/test_runs.py::test_control_limit_writes_a_failed_terminal_state
+worldmind/studio/tests/test_runs.py::test_horizon_one_still_completes_a_task
+worldmind/studio/tests/test_runs.py::test_invalid_actions_trigger_bounded_replanning[1]
+worldmind/studio/tests/test_runs.py::test_invalid_actions_trigger_bounded_replanning[2]
+worldmind/studio/tests/test_runs.py::test_cancellation_stops_queued_and_running_jobs
+worldmind/studio/tests/test_runs.py::test_restart_keeps_finished_runs_and_marks_interrupted_work
+worldmind/studio/tests/test_runs.py::test_physical_dependency_unavailable_is_not_queued
+worldmind/studio/tests/test_simulation.py::test_handover_requires_the_left_arm_to_pass_the_block_to_the_right_arm
+worldmind/chroma/tests/test_audit_dashboard.py::TestDashboardTransport::test_encoded_sse_payload_is_written_directly
+worldmind/chroma/tests/test_audit_dashboard.py::TestDashboardTransport::test_frame_validator_is_scoped_to_the_server
+worldmind/chroma/tests/test_audit_dashboard.py::TestDashboardTransport::test_server_only_binds_once
+worldmind/chroma/tests/test_audit_dashboard.py::TestDashboardTransport::test_sse_still_sends_snapshot_and_live_event
+worldmind/chroma/tests/test_audit_dashboard.py::TestDashboardTransport::test_unchanged_frame_sends_no_body
+worldmind/chroma/tests/test_audit_event_queue.py::TestAtomicControls::test_begin_run_cannot_clear_an_accepted_stop
+worldmind/chroma/tests/test_audit_event_queue.py::TestAtomicControls::test_concurrent_starts_accept_only_one_request
+worldmind/chroma/tests/test_audit_event_queue.py::TestAtomicControls::test_quiet_wait_calls_tick_once
+worldmind/chroma/tests/test_audit_event_queue.py::TestAtomicControls::test_tick_failure_still_waits_and_calls_once
+worldmind/chroma/tests/test_audit_event_queue.py::TestEncodedEvents::test_encoded_queue_remains_bounded
+worldmind/chroma/tests/test_audit_event_queue.py::TestEncodedEvents::test_encoded_subscribers_share_one_utf8_serialization
+worldmind/chroma/tests/test_audit_event_queue.py::TestEncodedEvents::test_full_queues_do_not_block_delivery_to_other_subscribers
+worldmind/chroma/tests/test_audit_event_queue.py::TestEncodedEvents::test_utf8_size_limit_applies_before_dispatch
+worldmind/chroma/tests/test_live_frame.py::TestFrameStore::test_error_counter
+worldmind/chroma/tests/test_live_frame.py::TestFrameStore::test_put_get_clear_and_stats
+worldmind/chroma/tests/test_live_frame.py::TestLiveFrameChannel::test_close_is_idempotent
+worldmind/chroma/tests/test_live_frame.py::TestLiveFrameChannel::test_disabled_channel_never_starts_renderer
+worldmind/chroma/tests/test_live_frame.py::TestLiveFrameChannel::test_sampling_throttled_by_sim_time
+worldmind/chroma/tests/test_live_frame.py::TestLiveFrameChannel::test_tick_exception_is_silent_and_counted
+worldmind/chroma/tests/test_live_frame.py::TestForceTick::test_force_tick_bypasses_sim_time_throttle
+worldmind/chroma/tests/test_live_frame.py::TestForceTick::test_force_tick_keeps_advancing_throttle_clock
+worldmind/chroma/tests/test_live_frame.py::TestForceTick::test_reset_allows_immediate_sampling
+
+==================================== ERRORS ====================================
+_________ ERROR collecting worldmind/studio/tests/test_workcell_run.py _________
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/studio/tests/test_workcell_run.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/studio/tests/test_workcell_run.py:5: in <module>
+    from worldmind.studio.main import create_app
+worldmind/studio/main.py:13: in <module>
+    from .agent import RunWorker
+worldmind/studio/agent.py:6: in <module>
+    from langgraph.graph import END, START, StateGraph
+E   ModuleNotFoundError: No module named 'langgraph'
+____________ ERROR collecting worldmind/studio/tests/test_worker.py ____________
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/studio/tests/test_worker.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/studio/tests/test_worker.py:3: in <module>
+    from worldmind.studio.agent import RunWorker
+worldmind/studio/agent.py:6: in <module>
+    from langgraph.graph import END, START, StateGraph
+E   ModuleNotFoundError: No module named 'langgraph'
+______ ERROR collecting worldmind/chroma/tests/test_audit_scene_config.py ______
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/chroma/tests/test_audit_scene_config.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/tests/test_audit_scene_config.py:13: in <module>
+    import mujoco
+E   ModuleNotFoundError: No module named 'mujoco'
+______ ERROR collecting worldmind/chroma/tests/test_audit_sim_runtime.py _______
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/chroma/tests/test_audit_sim_runtime.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/tests/test_audit_sim_runtime.py:17: in <module>
+    from worldmind.chroma import controller_motion
+worldmind/chroma/controller_motion.py:18: in <module>
+    import mujoco
+E   ModuleNotFoundError: No module named 'mujoco'
+_______ ERROR collecting worldmind/chroma/tests/test_chg001_features.py ________
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/chroma/tests/test_chg001_features.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/tests/test_chg001_features.py:26: in <module>
+    from worldmind.chroma import controller as controller_mod  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/controller.py:19: in <module>
+    from .controller_motion import (  # noqa: F401  （对外再导出）
+worldmind/chroma/controller_motion.py:18: in <module>
+    import mujoco
+E   ModuleNotFoundError: No module named 'mujoco'
+_____ ERROR collecting worldmind/chroma/tests/test_chg006_scene_config.py ______
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/chroma/tests/test_chg006_scene_config.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/tests/test_chg006_scene_config.py:18: in <module>
+    import mujoco
+E   ModuleNotFoundError: No module named 'mujoco'
+________ ERROR collecting worldmind/chroma/tests/test_chg006_session.py ________
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/chroma/tests/test_chg006_session.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/tests/test_chg006_session.py:24: in <module>
+    from worldmind.chroma.recorder import RecorderHandle, finalize_gif
+worldmind/chroma/recorder.py:19: in <module>
+    from .scene import SimHandle
+worldmind/chroma/scene.py:10: in <module>
+    from .scene_mjcf import (  # noqa: F401  （对外再导出）
+worldmind/chroma/scene_mjcf.py:13: in <module>
+    import mujoco
+E   ModuleNotFoundError: No module named 'mujoco'
+_____________ ERROR collecting worldmind/chroma/tests/test_core.py _____________
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/chroma/tests/test_core.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/tests/test_core.py:25: in <module>
+    from worldmind.chroma.controller import solve_ik  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/controller.py:19: in <module>
+    from .controller_motion import (  # noqa: F401  （对外再导出）
+worldmind/chroma/controller_motion.py:18: in <module>
+    import mujoco
+E   ModuleNotFoundError: No module named 'mujoco'
+_______ ERROR collecting worldmind/chroma/tests/test_live_frame_wait.py ________
+ImportError while importing test module '/mnt/data/KineWeave-V3.0/worldmind/chroma/tests/test_live_frame_wait.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+worldmind/chroma/tests/test_live_frame_wait.py:13: in <module>
+    import mujoco
+E   ModuleNotFoundError: No module named 'mujoco'
+=========================== short test summary info ============================
+ERROR worldmind/studio/tests/test_workcell_run.py
+ERROR worldmind/studio/tests/test_worker.py
+ERROR worldmind/chroma/tests/test_audit_scene_config.py
+ERROR worldmind/chroma/tests/test_audit_sim_runtime.py
+ERROR worldmind/chroma/tests/test_chg001_features.py
+ERROR worldmind/chroma/tests/test_chg006_scene_config.py
+ERROR worldmind/chroma/tests/test_chg006_session.py
+ERROR worldmind/chroma/tests/test_core.py
+ERROR worldmind/chroma/tests/test_live_frame_wait.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 9 errors during collection !!!!!!!!!!!!!!!!!!!!
+152 tests collected, 9 errors in 1.92s

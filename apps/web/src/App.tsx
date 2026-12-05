@@ -214,7 +214,7 @@ export function App() {
     <>
       <header className="masthead">
         <div className="masthead-inner">
-          <div className="brand"><span className="brand-mark" aria-hidden="true" /><span>WorldMind <span>Studio</span></span></div>
+          <div className="brand"><span className="brand-mark" aria-hidden="true" /><span>KineWeave <span>Studio</span></span></div>
           <div className="header-status">
             <span className={"service-status" + (modelReady ? " ready" : "")}>
               <span className="signal-dot" />{modelReady ? "服务就绪" : loadError ? "服务未连接" : "正在连接"}

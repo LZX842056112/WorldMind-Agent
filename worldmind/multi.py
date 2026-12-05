@@ -17,7 +17,7 @@ DEFAULT_MODEL='artifacts/v13_candidate.pt'
 
 
 def execute_skill(env, camera, task, target, *, policy, model, seed, max_steps,
-                  clear_after_push=False, viewer=None, check_active=None):
+                  clear_after_push=False, viewer=None, check_active=None, fusion=None):
     """Run one push or grasp on the caller's existing MuJoCo scene."""
     result={'task':task,'target':target,'success':False,'steps':0,'trace':[],'stop_reason':None}
     try: pos=camera.observe_all()
@@ -31,7 +31,7 @@ def execute_skill(env, camera, task, target, *, policy, model, seed, max_steps,
     # Nominal estimates for all methods: no ground-truth physical parameter leakage.
     state=camera.project(pos,NOMINAL_PARAMETERS); context=None
     nodes=nodes_from(pos,env); result['initial_graph']=graph(nodes)
-    agent=TaskAgent(task); planner=CEM(model,3,24,2,seed,proposal_radius=RGBD_PROPOSAL_RADIUS) if 'mpc' in policy else None
+    agent=TaskAgent(task); planner=CEM(model,3,24,2,seed,proposal_radius=RGBD_PROPOSAL_RADIUS, sequence_cost=fusion) if 'mpc' in policy else None
     if guarded_push:
         hits=corridor_blockers(nodes,target,pos[target],env.goal)
         if hits:
@@ -61,6 +61,7 @@ def execute_skill(env, camera, task, target, *, policy, model, seed, max_steps,
                 settle_steps += 1
             else:
                 settle_steps = 0
+                if fusion is not None and planner is not None: fusion.bind(nodes,target)
                 action=planner.plan(state,phase,context) if planner is not None else scripted(state,phase)
         mode='disabled'; hits=[]
         if guarded: action,mode,hits=guard(state,action,nodes,target)

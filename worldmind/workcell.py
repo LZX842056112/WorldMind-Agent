@@ -132,6 +132,7 @@ class Workcell:
         self.camera = WorkcellObserver(self.env)
         self.seed = seed
         self.check_active = check_active
+        self.fusion = None
 
     def _skill(self, task, name, index):
         learned = name not in FRUITS
@@ -139,7 +140,7 @@ class Workcell:
             self.env, self.camera, task, name, seed=self.seed + index, max_steps=self.env.max_steps,
             policy="guarded-mpc" if learned else "guarded-scripted",
             model=_model() if learned else None, clear_after_push=task == "push",
-            check_active=self.check_active,
+            check_active=self.check_active, fusion=self.fusion if learned else None,
         )
 
     def _advance(self, position, grip, phase, trace):
@@ -152,6 +153,7 @@ class Workcell:
         action, mode, hits = guard(env.observe(), action, nodes, env.target)
         if action is None:
             raise PlacementStopped(mode)
+        before = {"hand": env.data.qpos[:3].tolist(), **{n: env.position(n).tolist() for n in env.ids}}
         env.extra_contacts.clear()
         unsafe = env._advance(action)
         drift = max(float(np.linalg.norm(env.position(name) - start))
@@ -159,7 +161,9 @@ class Workcell:
         info = {"unsafe": bool(unsafe), "extra_contacts": sorted(env.extra_contacts),
                 "non_target_drift_m": drift}
         trace.append({"phase": phase, "action": action.tolist(), "guard": mode,
-                      "blockers": hits, "time_s": float(env.data.time), "info": info})
+                      "blockers": hits, "time_s": float(env.data.time), "info": info,
+                      "physical_before": before, "physical_after": {"hand": env.data.qpos[:3].tolist(), **{n: env.position(n).tolist() for n in env.ids}},
+                      "observation_source": "simulator_state"})
         if unsafe or env.extra_contacts or drift > .025:
             raise PlacementStopped("physical_constraint")
         if grip and np.linalg.norm(env.position(env.target) - env.data.qpos[:3]) > .062:

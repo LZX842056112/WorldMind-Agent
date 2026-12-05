@@ -1,0 +1,47 @@
+{
+  "kind": "v2_shadow_holdout",
+  "holdout_sha256": "97c2a700649f3c0711951d5d4e59637e214c089bb10b522bd7dae2bfec3032b7",
+  "graph_sha256": "f7c7d8984350bde44ab232dafeb0670c33e4a1bf0474f144c8936a762dde0214",
+  "metrics": {
+    "node_rmse_m": [
+      0.058064013719558716,
+      0.01673390530049801,
+      0.02164635993540287,
+      0.0
+    ],
+    "persistence_rmse_m": [
+      0.06915948539972305,
+      0.013590659946203232,
+      0.02511625550687313,
+      0.0
+    ],
+    "risk_brier": 0.00012397982936818153,
+    "rows": 274
+  },
+  "persistence_nonregression": true,
+  "base_accepted": 16,
+  "missions": 16,
+  "deployment_authorized": false,
+  "node_nonregression": {
+    "hand": true,
+    "orange": false,
+    "green": true,
+    "obstacle": true
+  },
+  "extraction_coverage": {
+    "transitions": 274,
+    "risk_positive": 0,
+    "omitted": 0,
+    "omitted_risk_positive": 0,
+    "retained_risk_positive": 0
+  },
+  "all_object_nonregression": false,
+  "rssm_one_step": {
+    "rmse_m": [
+      0.07036454230546951
+    ],
+    "risk_brier": 0.018185893073678017,
+    "windows": 274
+  },
+  "rssm_sha256": "eec14c64beba0ff069e113051817f78ad62d1f87af5ccd60643783925b17f3d3"
+}

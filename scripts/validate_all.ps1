@@ -1,5 +1,5 @@
 param(
-    [string]$Python = '..\WorldMind-Agent\.venv\Scripts\python.exe',
+    [string]$Python = '.\.venv\Scripts\python.exe',
     [ValidateRange(1,100)][int]$Episodes = 2,
     [ValidateRange(8,1000)][int]$TrainEpisodes = 24,
     [ValidateRange(8,1000)][int]$ValidationEpisodes = 8,
@@ -22,8 +22,8 @@ try {
         $status | ConvertTo-Json | Set-Content -Encoding utf8 "$root/stages.json"
         if ($code -ne 0 -and -not ($AllowGateFailure -and $code -eq 2)) { throw "$Name failed ($code). See $root/stages.json" }
     }
-    Invoke-Stage -Name dependencies -Arguments @('-c','import torch,mujoco; print(torch.__version__, mujoco.__version__)')
-    Invoke-Stage -Name tests -Arguments @('-m','unittest','discover','-s','tests','-v')
+    Invoke-Stage -Name dependencies -Arguments @('-c','import torch,mujoco,langgraph,fastapi,pytest,httpx; print(torch.__version__, mujoco.__version__)')
+    Invoke-Stage -Name tests -Arguments @('-m','pytest','-q','tests','worldmind/studio/tests','worldmind/chroma/tests','-o','junit_family=xunit2',"--junitxml=$root/tests.xml")
     Invoke-Stage -Name v14 -Arguments @('-m','worldmind.multi','verify','--model',$model,'--seed','450000','--out',"$root/v14.json") -AllowGateFailure
     Invoke-Stage -Name v15 -Arguments @('-m','worldmind.hierarchy','verify','--model',$model,'--seed','460000','--out',"$root/v15.json") -AllowGateFailure
     Invoke-Stage -Name train_collection -Arguments @('-m','worldmind.v2','collect','--model',$model,'--role','train','--seed','500000','--episodes',"$TrainEpisodes",'--out',"$root/train.json")
